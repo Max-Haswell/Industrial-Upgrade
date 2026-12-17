@@ -1,11 +1,15 @@
 name: Build and Release
 
-# Сборка jar и публикация GitHub Release при пуше тега v* (например, v1, v2...).
-# Версия в коде (build.gradle / Constants.java / version.txt) должна совпадать с тегом.
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and attach a jar to
+        required: true
+        default: 'v1'
 
 permissions:
   contents: write
@@ -15,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # For a manual recovery run, build the exact tagged source.
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - name: Set up JDK 8
         uses: actions/setup-java@v4
@@ -22,18 +29,20 @@ jobs:
           distribution: 'zulu'
           java-version: '8'
 
-      # ForgeGradle 1.2 требует Gradle 2.x, поэтому используем Gradle 2.7 напрямую,
-      # а не wrapper 5.6.4 из репозитория.
-      - name: Set up Gradle 2.7
-        uses: gradle/actions/setup-gradle@v3
+      # ForgeGradle 1.2 requires an old Gradle runtime. gradle/actions/setup-gradle
+      # configures caching, but does not install a Gradle distribution.
+      - name: Set up Gradle 2.7 and build
+        uses: gradle/gradle-build-action@v2
         with:
-          gradle-version: 2.7
+          gradle-version: '2.7'
+          arguments: build --no-daemon -x test
 
-      - name: Build mod jar
-        run: gradle build --no-daemon -x test
+      - name: Verify built jar exists
+        shell: bash
+        run: test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit)"
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: build/libs/*.jar
-          generate_release_notes: true
+      - name: Upload jar to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: gh release upload "$RELEASE_TAG" build/libs/*.jar --clobber
