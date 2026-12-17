@@ -11,8 +11,11 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.util.StringUtils;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
 
 public class EventUpdate {
     private final UpdateCheckThread thread;
@@ -59,93 +62,77 @@ public class EventUpdate {
 
     public static class UpdateCheckThread extends Thread {
         private final String[] note = new String[5];
-        private String version = null;
-        private boolean complete = false;
+        private volatile String version = null;
+        private volatile boolean complete = false;
 
-        private boolean failed = false;
-        private String changelogurl = null;
-        private String download = null;
+        private volatile boolean failed = false;
+        private volatile String changelogurl = null;
+        private volatile String download = null;
 
         public void run() {
             ModUtils.info("[Update Checker] Thread Started");
-            try {
-                URL versionURL = new URL("https://raw.githubusercontent.com/ZelGimi/industrialupgrade/1.7.10-dev/version.txt");
-                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(versionURL.openStream()));
+            final String baseUrl = "https://raw.githubusercontent.com/ZelGimi/industrialupgrade/1.7.10-dev/";
+            try (BufferedReader reader = openReader(new URL(baseUrl + "version.txt"))) {
                 String line;
-                while ((line = bufferedReader.readLine()) != null) {
-                    if (line.contains(":")) {
-                        String value = line.substring(line.indexOf(":") + 1);
-                        if (line.contains("Version")) {
-                            this.version = value;
-                            continue;
-                        }
-                        if (line.contains("CurseForge")) {
-                            this.download = value;
-                            continue;
-                        }
-                        if (line.contains("Changelog")) {
-
-                            String url = "https://raw.githubusercontent.com/ZelGimi/industrialupgrade/1.7.10-dev/" + value;
-                            URL ChangelogURL = new URL(url);
-                            changelogurl = "https://raw.githubusercontent.com/ZelGimi/industrialupgrade/1.7.10-dev/changelog.txt";
-                            BufferedReader bufferedReader1 = new BufferedReader(new InputStreamReader(ChangelogURL.openStream()));
-                            String line1;
-                            boolean getversion = false;
-                            while ((line1 = bufferedReader1.readLine()) != null) {
-
-                                if (line1.contains("#"))
-                                    continue;
-                                if (line1.contains(":")) {
-                                    String value1 = line1.substring(line1.indexOf(":") + 1);
-                                    getversion = this.version.equals(value1);
-
-                                    continue;
-                                }
-                                if (getversion) {
-                                    String value1 = line1.substring(line1.indexOf(".") + 1);
-                                    if (note[0] == null) {
-                                        this.note[0] = "- " + value1;
-                                        continue;
-                                    }
-                                    if (note[1] == null) {
-                                        this.note[1] = "- " + value1;
-                                        continue;
-                                    }
-
-                                    if (note[2] == null) {
-                                        this.note[2] = "- " + value1;
-                                        continue;
-                                    }
-                                    if (note[3] == null) {
-                                        this.note[3] = "- " + value1;
-                                        continue;
-                                    }
-                                    if (note[4] == null) {
-                                        this.note[4] = "- " + value1;
-                                    }
-                                }
-                            }
-
-
-                        }
-
+                while ((line = reader.readLine()) != null) {
+                    int separator = line.indexOf(':');
+                    if (separator < 0) {
+                        continue;
                     }
-
-
+                    String value = line.substring(separator + 1).trim();
+                    if (line.startsWith("Version")) {
+                        this.version = value;
+                    } else if (line.startsWith("CurseForge")) {
+                        this.download = value;
+                    } else if (line.startsWith("Changelog")) {
+                        String changelogFile = value;
+                        this.changelogurl = baseUrl + "changelog.txt";
+                        readChangelog(new URL(baseUrl + changelogFile));
+                    }
                 }
                 if (this.download != null && this.version != null) {
                     this.complete = true;
+                    ModUtils.info("[Update Checker] Thread Finished");
                 } else {
                     this.note[0] = "[Invalid Response]";
                     this.failed = true;
                 }
-                ModUtils.info("[Update Checker] Thread Finished");
             } catch (Exception e) {
-                ModUtils.info("[Update Checker] Check Failed");
+                ModUtils.info("[Update Checker] Check Failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+                this.note[0] = e.getClass().getSimpleName();
                 this.failed = true;
-                this.note[0] = e.getClass().toString();
-                e.printStackTrace();
             }
+        }
+
+        private void readChangelog(URL changelogURL) throws IOException {
+            try (BufferedReader reader = openReader(changelogURL)) {
+                String line;
+                boolean matchingVersion = false;
+                int noteIndex = 0;
+                while ((line = reader.readLine()) != null) {
+                    if (line.startsWith("#")) {
+                        continue;
+                    }
+                    int separator = line.indexOf(':');
+                    if (separator >= 0) {
+                        matchingVersion = this.version.equals(line.substring(separator + 1).trim());
+                        continue;
+                    }
+                    if (!matchingVersion || noteIndex >= this.note.length) {
+                        continue;
+                    }
+                    int dot = line.indexOf('.');
+                    String description = dot >= 0 ? line.substring(dot + 1).trim() : line.trim();
+                    this.note[noteIndex++] = "- " + description;
+                }
+            }
+        }
+
+        private static BufferedReader openReader(URL url) throws IOException {
+            URLConnection connection = url.openConnection();
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            return new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
         }
 
         public String getVersion() {

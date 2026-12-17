@@ -669,7 +669,7 @@ public class IUEventHandler {
 
                     if (input.getItem() instanceof EnergyAxe) {
                         EnergyAxe drill = (EnergyAxe) input.getItem();
-                        if (Config.enableefficiency) {
+                        if (Config.enableefficiency1) {
                             enchantmentMap4.put(Enchantment.efficiency.effectId,
                                     drill.efficienty);
                             enchantmentMap4.put(Enchantment.fortune.effectId,
@@ -679,7 +679,7 @@ public class IUEventHandler {
                         }
                     } else if (input.getItem() instanceof EnergyPickaxe) {
                         EnergyPickaxe drill = (EnergyPickaxe) input.getItem();
-                        if (Config.enableefficiency) {
+                        if (Config.enableefficiency1) {
                             enchantmentMap4.put(Enchantment.efficiency.effectId,
                                     drill.efficienty);
                             enchantmentMap4.put(Enchantment.fortune.effectId,
@@ -689,7 +689,7 @@ public class IUEventHandler {
                         }
                     } else if (input.getItem() instanceof EnergyShovel) {
                         EnergyShovel drill = (EnergyShovel) input.getItem();
-                        if (Config.enableefficiency) {
+                        if (Config.enableefficiency1) {
                             enchantmentMap4.put(Enchantment.efficiency.effectId,
                                     drill.efficienty);
                             enchantmentMap4.put(Enchantment.fortune.effectId,

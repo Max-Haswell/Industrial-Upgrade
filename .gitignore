@@ -1,0 +1,27 @@
+# Gradle and ForgeGradle outputs
+.gradle/
+build/
+out/
+libs/*-generated.jar
+
+# Minecraft development/runtime data
+eclipse/
+run/
+logs/
+crash-reports/
+
+# IDE and OS files
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local release/test artifacts
+release-artifacts/
+*.log
+__pycache__/
+*.py[cod]

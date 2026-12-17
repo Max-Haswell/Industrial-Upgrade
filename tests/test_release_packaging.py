@@ -1,0 +1,43 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGER = ROOT / "scripts/package_release.py"
+
+
+class ReleasePackagingTest(unittest.TestCase):
+    def test_client_stays_independent_and_server_requires_eventhelper(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            source = work / "IndustrialUpgrade-7.jar"
+            original_metadata = [{"modid": "industrialupgrade", "version": "7", "dependencies": []}]
+            with zipfile.ZipFile(source, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("mcmod.info", json.dumps(original_metadata))
+                archive.writestr("assets/industrialupgrade/example.txt", "payload")
+
+            subprocess.run([sys.executable, str(PACKAGER), str(source), "7"], cwd=work, check=True)
+            client = work / "release-artifacts/Industrial.Upgrade-v7-client.jar"
+            server = work / "release-artifacts/Industrial.Upgrade-v7-server.jar"
+            self.assertTrue(client.is_file())
+            self.assertTrue(server.is_file())
+
+            for jar in (client, server):
+                with zipfile.ZipFile(jar) as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertEqual(archive.read("assets/industrialupgrade/example.txt"), b"payload")
+
+            with zipfile.ZipFile(client) as archive:
+                metadata = json.loads(archive.read("mcmod.info"))
+                self.assertEqual(metadata[0]["dependencies"], [])
+            with zipfile.ZipFile(server) as archive:
+                metadata = json.loads(archive.read("mcmod.info"))
+                self.assertEqual(metadata[0]["dependencies"], ["required-after:EventHelper"])
+
+
+if __name__ == "__main__":
+    unittest.main()

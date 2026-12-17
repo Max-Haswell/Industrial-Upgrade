@@ -129,6 +129,7 @@ public class Config {
     public static int energyPerbigHolePowerOperation;
     public static int ultdrilltransferLimit;
     public static boolean enableefficiency;
+    public static boolean enableefficiency1;
     public static int efficiencylevel;
     public static double advGenDay;
     public static boolean AvaritiaLoaded;
@@ -613,23 +614,21 @@ public class Config {
         energyPerultraLowPowerOperation = config.get("UltimateDrill", "energyPerUltraBigHolesOperation (5x5)", 500).getInt(500);
         energyPerultraLowPowerOperation1 = config.get("UltimateDrill", "energyPerUltraBigHolesOperation (7x7)", 700).getInt(700);
         enableefficiency = config.get("UltimateDrill", "Enable Efficiency tool mode 0", true).getBoolean(true);
-        if (efficiencylevel > 1 && efficiencylevel < 15) {
-            efficiencylevel = config.get("UltimateDrill", "Level efficiency(tool mode 0)", 10).getInt(10);
-        } else {
-            efficiencylevel = 10;
-        }
+        final int configuredEfficiencyLevel = config.get(
+                "UltimateDrill", "Level efficiency(tool mode 0)", 10).getInt(10);
+        efficiencylevel = configuredEfficiencyLevel > 1 && configuredEfficiencyLevel < 15
+                ? configuredEfficiencyLevel : 10;
         HUB = config.get("general", "HUB upgrades", true).getBoolean(true);
         maxVein = config.get("general", "Maximum amount of ore in a vein", 10000).getInt(10000);
         EnableNetherOres = config.get("general", "Spawn ores in Nether", true).getBoolean(true);
         EnableEndOres = config.get("general", "Spawn ores in End", true).getBoolean(true);
         enableIC2EasyMode = config.get("general", "Easy Mode(turns off not to loss energy in cable)", false).getBoolean(false);
         enableexlposion = config.get("general", "Enable explosion from mechanisms is on (does not turn off transformer mode) ", true).getBoolean(true);
-        enableefficiency = config.get("UltimateDrill", "Enable Efficiency tool mode 1", true).getBoolean(true);
-        if (efficiencylevel1 > 1 && efficiencylevel1 < 15) {
-            efficiencylevel1 = config.get("UltimateDrill", "Level efficiency(tool mode 1)", 10).getInt(10);
-        } else {
-            efficiencylevel1 = 10;
-        }
+        enableefficiency1 = config.get("UltimateDrill", "Enable Efficiency tool mode 1", true).getBoolean(true);
+        final int configuredEfficiencyLevel1 = config.get(
+                "UltimateDrill", "Level efficiency(tool mode 1)", 10).getInt(10);
+        efficiencylevel1 = configuredEfficiencyLevel1 > 1 && configuredEfficiencyLevel1 < 15
+                ? configuredEfficiencyLevel1 : 10;
         enablesilkTouch = config.get("UltimateDrill", "Enable silk Touch tool mode 2", true).getBoolean(true);
         enablefortune = config.get("UltimateDrill", "Enable fortune tool mode 3", true).getBoolean(true);
         if (fortunelevel > 1 && fortunelevel < 10) {
