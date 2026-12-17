@@ -37,12 +37,18 @@ jobs:
           gradle-version: '2.7'
           arguments: build --no-daemon -x test
 
-      - name: Verify built jar exists
+      - name: Package client and server jars
         shell: bash
-        run: test -n "$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit)"
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          main_jar="build/libs/IndustrialUpgrade-${version}.jar"
+          test -f "$main_jar"
+          python3 scripts/package_release.py "$main_jar" "$version"
 
-      - name: Upload jar to GitHub Release
+      - name: Upload client and server jars to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: gh release upload "$RELEASE_TAG" build/libs/*.jar --clobber
+        run: gh release upload "$RELEASE_TAG" release-artifacts/*.jar --clobber

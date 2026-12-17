@@ -22,9 +22,13 @@
 
 Автоматически на GitHub:
 
-- При пуше тега `v*` workflow `.github/workflows/release.yml` собирает jar
-  (JDK 8 + Gradle 2.7, т.к. ForgeGradle 1.2 не работает с Gradle 5.6.4)
-  и прикрепляет его к GitHub Release.
+- На каждый тег workflow `.github/workflows/release.yml` собирает два файла:
+  `IndustrialUpgrade-vN-client.jar` (без обязательной зависимости EventHelper) и
+  `IndustrialUpgrade-vN-server.jar` (в `mcmod.info` задано `required-after:EventHelper`).
+  Оба файла прикрепляются к одному GitHub Release для версии N.
+- EventHelper — серверная библиотека для Bukkit/приват-плагинов; исходники Industrial Upgrade
+  сейчас напрямую не вызывают её API. Серверный вариант объявляет обязательную зависимость
+  для Forge, клиентский вариант от EventHelper не зависит.
 - В песочнице Arena Java нет, поэтому jar здесь не собирается — только на GitHub Actions
   или локально на машине с JDK 8.
 
