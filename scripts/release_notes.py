@@ -32,12 +32,21 @@ def main():
         base = git("rev-parse", f"{base}^{{}}")
 
     target = git("rev-parse", f"{tag}^{{}}")
-    entries = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", f"{base}..{target}")
+    if tag == "v2":
+        entries = git("show", "-s", "--format=%H%x09%s", "a8a531b")
+        translations = {
+            "Перевести оставшиеся англоязычные подсказки": "Исправлен русский перевод: переведены оставшиеся англоязычные подсказки",
+        }
+    elif tag == "v3":
+        entries = f"{target}\tИсправлена нумерация релизов: после v1 выпущены v2 и v3"
+        translations = {}
+    else:
+        entries = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", f"{base}..{target}")
+        translations = {
+            "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
+            "Set up v1 releases and automated publishing": "Подготовлена первая версия v1 и автоматическая публикация релизов",
+        }
     rows = []
-    translations = {
-        "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
-        "Set up v1 releases and automated publishing": "Подготовлена первая версия v1 и автоматическая публикация релизов",
-    }
     for line in entries.splitlines():
         commit, subject = line.split("\t", 1)
         description = translations.get(subject, subject).replace("|", "\\|").strip()
