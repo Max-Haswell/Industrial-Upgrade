@@ -196,6 +196,10 @@ public class NetworkManager {
                     final int slot = is.readByte();
                     final Item item = DataEncoder.decode(is, Item.class);
                     final int dataCount = is.readShort();
+                    if (dataCount < 0 || dataCount > 256) {
+                        IC2.log.warn(LogCategory.Network, "Rejected invalid item data count %s from %s.", dataCount, player.getCommandSenderName());
+                        break;
+                    }
                     final Object[] subData = new Object[dataCount];
                     for (int i = 0; i < dataCount; ++i) {
                         subData[i] = DataEncoder.decode(is);
@@ -240,7 +244,7 @@ public class NetworkManager {
                 }
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            IC2.log.warn(LogCategory.Network, e, "Network read failed.");
         }
     }
 
