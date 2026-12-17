@@ -144,7 +144,7 @@ public class TileEntityElectrolyzer extends TileEntityElectricMachine implements
         if (this.needsFluid()) {
             MutableObject<ItemStack> output = new MutableObject<>();
             if (this.fluidSlot.transferToTank(this.fluidTank, output, true) && (output.getValue() == null || this.outputSlot.canAdd(output.getValue()))) {
-                needsInvUpdate = this.fluidSlot.transferToTank(this.fluidTank, output, false);
+                needsInvUpdate |= this.fluidSlot.transferToTank(this.fluidTank, output, false);
                 if (output.getValue() != null) {
                     this.outputSlot.add(output.getValue());
                 }
@@ -155,7 +155,7 @@ public class TileEntityElectrolyzer extends TileEntityElectricMachine implements
             setActive(false);
         if (!this.cathodeslot.isEmpty() && !this.anodeslot.isEmpty())
             if (this.getFluidTank().getFluidAmount() >= 4 && this.energy >= 25) {
-                needsInvUpdate = true;
+                needsInvUpdate |= true;
                 if (this.fluidTank1.getFluidAmount() + 2 <= this.fluidTank1.getCapacity() && this.fluidTank2.getFluidAmount() + 1 <= this.fluidTank2.getCapacity()) {
                     ItemStack cathode = this.cathodeslot.get();
                     ItemStack anode = this.anodeslot.get();
@@ -176,7 +176,7 @@ public class TileEntityElectrolyzer extends TileEntityElectricMachine implements
                 }
                 if (drain) {
                     this.getFluidTank().drain(4, true);
-                    needsInvUpdate = drain;
+                    needsInvUpdate |= drain;
                     this.useEnergy(25);
                     setActive(true);
                     initiate(0);

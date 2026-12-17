@@ -149,7 +149,7 @@ public class TileEntityAdvOilRefiner extends TileEntityElectricMachine implement
             MutableObject<ItemStack> output = new MutableObject<>();
             if (this.fluidSlot.transferToTank(this.fluidTank, output, true) && (output.getValue() == null || this.outputSlot.canAdd(output.getValue()))) {
                 ItemStack stack = this.fluidSlot.get();
-                needsInvUpdate = this.fluidSlot.transferToTank(this.fluidTank, output, false);
+                needsInvUpdate |= this.fluidSlot.transferToTank(this.fluidTank, output, false);
                 if (output.getValue() != null) {
                     this.outputSlot.add(output.getValue());
                 } else if (stack.getItem() instanceof IFluidItem)
@@ -178,7 +178,7 @@ public class TileEntityAdvOilRefiner extends TileEntityElectricMachine implement
                 this.getFluidTank().drain(5, true);
                 if(drain1)
                     this.getFluidTank().drain(5, true);
-                needsInvUpdate = drain || drain1;
+                needsInvUpdate |= drain || drain1;
                 initiate(0);
                 this.useEnergy(25);
 

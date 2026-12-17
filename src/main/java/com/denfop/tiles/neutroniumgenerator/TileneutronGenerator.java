@@ -84,7 +84,7 @@ public class TileneutronGenerator extends TileEntityLiquidTankElectricMachine im
             ItemStack stack = this.upgradeSlot.get(i);
             if (stack != null && stack.getItem() instanceof IUpgradeItem)
                 if (((IUpgradeItem) stack.getItem()).onTick(stack, this))
-                    needsInvUpdate = true;
+                    needsInvUpdate |= true;
         }
         if (this.redstone.hasRedstoneInput() || this.energy <= 0.0D) {
             setState();
@@ -94,7 +94,7 @@ public class TileneutronGenerator extends TileEntityLiquidTankElectricMachine im
             setActive(true);
 
             if (this.energy >= this.costenergy)
-                needsInvUpdate = attemptGeneration();
+                needsInvUpdate |= attemptGeneration();
             MutableObject<ItemStack> output = new MutableObject();
             if (this.containerslot.transferFromTank(this.fluidTank, output, true)
                     && (output.getValue() == null || this.outputSlot.canAdd(output.getValue()))) {

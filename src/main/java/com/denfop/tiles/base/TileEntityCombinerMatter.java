@@ -116,7 +116,7 @@ public class TileEntityCombinerMatter extends TileEntityLiquidTankElectricMachin
 
 
             if (this.energy >= this.energycost)
-                needsInvUpdate = attemptGeneration();
+                needsInvUpdate |= attemptGeneration();
             if (fluidTank.getFluidAmount() > fluidTank.getCapacity())
                 fluidTank.getFluid().amount = fluidTank.getCapacity();
 

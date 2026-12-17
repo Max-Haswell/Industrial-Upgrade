@@ -102,7 +102,7 @@ public abstract class TileEntityMultiMatter extends TileEntityLiquidTankElectric
             }
 
             if (this.energy >= this.energycost)
-                needsInvUpdate = attemptGeneration();
+                needsInvUpdate |= attemptGeneration();
 
             MutableObject<ItemStack> output = new MutableObject<>();
             if (this.containerslot.transferFromTank(this.fluidTank, output, true)

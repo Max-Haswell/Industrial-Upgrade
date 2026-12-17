@@ -152,7 +152,7 @@ public class TileEntityOilRefiner extends TileEntityElectricMachine implements I
             MutableObject<ItemStack> output = new MutableObject<>();
             if (this.fluidSlot.transferToTank(this.fluidTank, output, true) && (output.getValue() == null || this.outputSlot.canAdd(output.getValue()))) {
                 ItemStack stack = this.fluidSlot.get();
-                needsInvUpdate = this.fluidSlot.transferToTank(this.fluidTank, output, false);
+                needsInvUpdate |= this.fluidSlot.transferToTank(this.fluidTank, output, false);
                 if (output.getValue() != null) {
                     this.outputSlot.add(output.getValue());
                 } else if (stack.getItem() instanceof IFluidItem)
@@ -167,7 +167,7 @@ public class TileEntityOilRefiner extends TileEntityElectricMachine implements I
         this.worldObj.markBlockForUpdate(this.xCoord, this.yCoord, this.zCoord);
         this.markDirty();
         if (this.getFluidTank().getFluidAmount() >= 5 && this.energy >= 25) {
-            needsInvUpdate = true;
+            needsInvUpdate |= true;
             if (this.fluidTank1.getFluidAmount() + 3 <= this.fluidTank1.getCapacity()) {
                 fill1(new FluidStack(BlocksItems.getFluid("fluidbenz"), 3), true);
                 drain = true;
@@ -182,7 +182,7 @@ public class TileEntityOilRefiner extends TileEntityElectricMachine implements I
                     this.getFluidTank().drain(3, true);
                 if(drain1)
                     this.getFluidTank().drain(2, true);
-                needsInvUpdate = drain || drain1;
+                needsInvUpdate |= drain || drain1;
                 initiate(0);
                 this.useEnergy(25);
                 IC2.network.get().updateTileEntityField(this, "fluidTank");
