@@ -49,6 +49,9 @@ jobs:
           sed -i -E "s/^Version:[0-9]+/Version:$version/" version.txt
           grep -E '^version = ' build.gradle
 
+      - name: Update Draconic Evolution from GTNH latest release
+        run: python3 scripts/update_gtnh_de.py
+
       - name: Verify pinned dependency binaries
         run: (cd libs && sha256sum -c SHA256SUMS)
 

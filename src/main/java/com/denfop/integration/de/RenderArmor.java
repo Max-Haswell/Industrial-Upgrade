@@ -1,7 +1,7 @@
 package com.denfop.integration.de;
 
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
-import com.brandon3055.draconicevolution.common.utills.LogHelper;
+import com.brandon3055.draconicevolution.common.utils.LogHelper;
 import com.denfop.Constants;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;

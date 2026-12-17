@@ -1,13 +1,12 @@
 package com.denfop.integration.de;
 
 import cofh.api.energy.IEnergyContainerItem;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.common.entity.EntityPersistentItem;
-import com.brandon3055.draconicevolution.common.utills.IConfigurableItem;
-import com.brandon3055.draconicevolution.common.utills.IHudDisplayItem;
-import com.brandon3055.draconicevolution.common.utills.ItemConfigField;
+import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
+import com.brandon3055.draconicevolution.common.utils.IHudDisplayItem;
+import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.denfop.IUCore;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -128,7 +127,7 @@ public class RFItemBase extends ItemDC implements IEnergyContainerItem, IConfigu
             list.add(field.getTooltipInfo());
         if (getCapacity(stack) > 0)
             list.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.charge.txt") + ": " + InfoHelper.HITC()
-                    + Utills.formatNumber(getEnergyStored(stack)) + " / " + Utills.formatNumber(this.capacity));
+                    + DECompat.formatNumber(getEnergyStored(stack)) + " / " + DECompat.formatNumber(this.capacity));
         return list;
     }
 

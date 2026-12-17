@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Resolve and install the latest GTNH Draconic Evolution API release artifact."""
+import json
+import os
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import zipfile
+from pathlib import Path
+
+REPO = "GTNewHorizons/Draconic-Evolution"
+API = f"https://api.github.com/repos/{REPO}/releases/latest"
+TARGET = Path(__file__).resolve().parents[1] / "libs" / "Draconic-Evolution-GTNH-generated.jar"
+
+
+def request(url):
+    req = urllib.request.Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "Industrial-Upgrade dependency updater",
+    })
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return response.read()
+
+
+def main():
+    release = json.loads(request(API))
+    asset = next((a for a in release.get("assets", [])
+                  if a["name"].endswith("-api.jar")), None)
+    if asset is None:
+        raise RuntimeError(f"No *-api.jar asset found in {release.get('tag_name')} release")
+
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=".de-gtnh-", suffix=".jar", dir=TARGET.parent)
+    os.close(fd)
+    temp = Path(temp_name)
+    try:
+        data = request(asset["browser_download_url"])
+        temp.write_bytes(data)
+        if not zipfile.is_zipfile(temp):
+            raise RuntimeError("Downloaded GTNH DE artifact is not a valid JAR/ZIP")
+        with zipfile.ZipFile(temp) as jar:
+            if not any(n.endswith("/IUpgradableItem.class") for n in jar.namelist()):
+                raise RuntimeError("Downloaded GTNH DE artifact does not contain IUpgradableItem API")
+        os.replace(temp, TARGET)
+        print(f"Installed Draconic Evolution {release['tag_name']} ({asset['name']}) -> {TARGET}")
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, urllib.error.URLError, json.JSONDecodeError, RuntimeError) as exc:
+        print(f"GTNH Draconic Evolution update failed: {exc}", file=sys.stderr)
+        raise SystemExit(1)

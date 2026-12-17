@@ -1,11 +1,10 @@
 package com.denfop.integration.de;
 
 import cofh.api.energy.IEnergyContainerItem;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.common.handler.BalanceConfigHandler;
-import com.brandon3055.draconicevolution.common.utills.IUpgradableItem;
+import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
 import com.denfop.Constants;
 import com.denfop.IUCore;
 import cpw.mods.fml.relauncher.Side;
@@ -176,7 +175,7 @@ public class ChaosFluxCapacitor extends RFItemBase implements IUpgradableItem {
     public List<String> getUpgradeStats(ItemStack stack) {
         List<String> strings = new ArrayList<>();
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.RFCapacity.txt") + ": "
-                + InfoHelper.HITC() + Utills.formatNumber(getMaxEnergyStored(stack)));
+                + InfoHelper.HITC() + DECompat.formatNumber(getMaxEnergyStored(stack)));
         return strings;
     }
 }

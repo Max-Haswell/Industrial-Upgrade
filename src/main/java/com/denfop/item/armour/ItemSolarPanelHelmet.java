@@ -1,6 +1,6 @@
 package com.denfop.item.armour;
 
-import com.brandon3055.draconicevolution.common.utills.IConfigurableItem;
+import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
 import com.denfop.Config;
 import com.denfop.Constants;
 import com.denfop.IUCore;

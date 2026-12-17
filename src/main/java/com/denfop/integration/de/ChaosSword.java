@@ -1,9 +1,7 @@
 package com.denfop.integration.de;
 
-import com.brandon3055.brandonscore.BrandonsCore;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.DraconicEvolution;
 import com.brandon3055.draconicevolution.client.render.IRenderTweak;
 import com.brandon3055.draconicevolution.common.entity.EntityPersistentItem;
@@ -11,7 +9,7 @@ import com.brandon3055.draconicevolution.common.handler.BalanceConfigHandler;
 import com.brandon3055.draconicevolution.common.items.tools.baseclasses.ToolHandler;
 import com.brandon3055.draconicevolution.common.items.weapons.IEnergyContainerWeaponItem;
 import com.brandon3055.draconicevolution.common.network.ToolModePacket;
-import com.brandon3055.draconicevolution.common.utills.*;
+import com.brandon3055.draconicevolution.common.utils.*;
 import com.denfop.Constants;
 import com.denfop.IUCore;
 import com.google.common.collect.Multimap;
@@ -249,7 +247,7 @@ public class ChaosSword extends ItemSword
                 attackaoe = 1 + (Integer) field.max * 2;
         }
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.RFCapacity.txt") + ": "
-                + InfoHelper.HITC() + Utills.formatNumber(getMaxEnergyStored(stack)));
+                + InfoHelper.HITC() + DECompat.formatNumber(getMaxEnergyStored(stack)));
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.attackDamage.txt") + ": "
                 + InfoHelper.HITC() + ToolHandler.getBaseAttackDamage(stack));
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.max.txt") + " "
@@ -266,9 +264,9 @@ public class ChaosSword extends ItemSword
     }
 
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote && !BrandonsCore.proxy.isDedicatedServer()) {
+        if (!world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             ToolBase.handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
-        } else if (world.isRemote && BrandonsCore.proxy.getMCServer() == null) {
+        } else if (world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             ToolBase.handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
             DraconicEvolution.network.sendToServer(
                     new ToolModePacket(InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown()));

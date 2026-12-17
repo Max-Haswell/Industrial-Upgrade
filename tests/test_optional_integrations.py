@@ -6,13 +6,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
-    def test_draconic_integration_checks_legacy_api_before_registration(self):
+    def test_draconic_integration_checks_gtnh_api_before_registration(self):
         config = (ROOT / "src/main/java/com/denfop/Config.java").read_text(encoding="utf-8")
         common_proxy = (ROOT / "src/main/java/com/denfop/proxy/CommonProxy.java").read_text(encoding="utf-8")
-        self.assertIn("com.brandon3055.draconicevolution.common.utills.IUpgradableItem", config)
+        self.assertIn("com.brandon3055.draconicevolution.common.utils.IUpgradableItem", config)
         self.assertIn("isDraconicIntegrationAvailable()", config)
         self.assertIn("Config.DraconicLoaded = Config.isDraconicIntegrationAvailable();", common_proxy)
         self.assertNotIn('Config.DraconicLoaded = Loader.isModLoaded("DraconicEvolution")', common_proxy)
+
+    def test_latest_gtnh_artifact_is_resolved_before_compile_and_release(self):
+        updater = (ROOT / "scripts/update_gtnh_de.py").read_text(encoding="utf-8")
+        build = (ROOT / "build.gradle").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("https://api.github.com/repos/{REPO}/releases/latest", updater)
+        self.assertIn("compileJava.dependsOn updateGtnhDraconicEvolution", build)
+        self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
+        self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)
 
 
 if __name__ == "__main__":

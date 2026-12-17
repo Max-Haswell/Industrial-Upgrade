@@ -14,7 +14,7 @@ import java.util.List;
 public class Config {
 
     private static final String DRACONIC_UPGRADABLE_ITEM_API =
-            "com.brandon3055.draconicevolution.common.utills.IUpgradableItem";
+            "com.brandon3055.draconicevolution.common.utils.IUpgradableItem";
 
     public static boolean isDraconicIntegrationAvailable() {
         if (!Loader.isModLoaded("DraconicEvolution")) {

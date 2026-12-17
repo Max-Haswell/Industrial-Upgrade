@@ -1,13 +1,12 @@
 package com.denfop.integration.de;
 
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
 import com.brandon3055.draconicevolution.common.items.tools.baseclasses.ToolHandler;
-import com.brandon3055.draconicevolution.common.utills.IConfigurableItem;
-import com.brandon3055.draconicevolution.common.utills.IUpgradableItem;
-import com.brandon3055.draconicevolution.common.utills.ItemConfigField;
+import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
+import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
+import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.denfop.Config;
 import com.denfop.utils.ModUtils;
 import net.minecraft.block.Block;
@@ -297,7 +296,7 @@ public abstract class MiningTool extends ToolBase implements IUpgradableItem {
                 attackaoe = 1 + (Integer) field.max * 2;
         }
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.RFCapacity.txt") + ": "
-                + InfoHelper.HITC() + Utills.formatNumber(getMaxEnergyStored(stack)));
+                + InfoHelper.HITC() + DECompat.formatNumber(getMaxEnergyStored(stack)));
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.max.txt") + " "
                 + StatCollector.translateToLocal("gui.de.DigAOE.txt") + ": " + InfoHelper.HITC() + digaoe + "x"
                 + digaoe);

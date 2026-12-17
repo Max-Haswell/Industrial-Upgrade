@@ -1,9 +1,7 @@
 package com.denfop.integration.de;
 
-import com.brandon3055.brandonscore.BrandonsCore;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.DraconicEvolution;
 import com.brandon3055.draconicevolution.common.entity.EntityPersistentItem;
 import com.brandon3055.draconicevolution.common.handler.BalanceConfigHandler;
@@ -11,10 +9,10 @@ import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
 import com.brandon3055.draconicevolution.common.items.tools.baseclasses.ToolBase;
 import com.brandon3055.draconicevolution.common.items.weapons.BowHandler;
 import com.brandon3055.draconicevolution.common.items.weapons.IEnergyContainerWeaponItem;
-import com.brandon3055.draconicevolution.common.utills.IHudDisplayItem;
-import com.brandon3055.draconicevolution.common.utills.IInventoryTool;
-import com.brandon3055.draconicevolution.common.utills.IUpgradableItem;
-import com.brandon3055.draconicevolution.common.utills.ItemConfigField;
+import com.brandon3055.draconicevolution.common.utils.IHudDisplayItem;
+import com.brandon3055.draconicevolution.common.utils.IInventoryTool;
+import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
+import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.denfop.Constants;
 import com.denfop.IUCore;
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -247,7 +245,7 @@ public class ChaosBow extends ItemBow
         BowHandler.BowProperties properties = new BowHandler.BowProperties(stack, null);
         List<String> list = new ArrayList<>();
         list.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.RFCapacity.txt") + ": " + InfoHelper.HITC()
-                + Utills.formatNumber(getMaxEnergyStored(stack)));
+                + DECompat.formatNumber(getMaxEnergyStored(stack)));
         list.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.max.txt") + " "
                 + StatCollector.translateToLocal("gui.de.ArrowSpeed.txt") + ": " + InfoHelper.HITC() + "+"
                 + (IUpgradableItem.EnumUpgrade.ARROW_SPEED.getUpgradePoints(stack) * 100) + "%");
@@ -295,9 +293,9 @@ public class ChaosBow extends ItemBow
 
     public List<String> getDisplayData(ItemStack stack) {
         List<String> list = new ArrayList<>();
-        if (BrandonsCore.proxy.getClientPlayer() != null && BrandonsCore.proxy.getClientPlayer().getItemInUse() != null
-                && BrandonsCore.proxy.getClientPlayer().getItemInUseDuration() > 2) {
-            EntityPlayer player = BrandonsCore.proxy.getClientPlayer();
+        if (net.minecraft.client.Minecraft.getMinecraft().thePlayer != null && net.minecraft.client.Minecraft.getMinecraft().thePlayer.getItemInUse() != null
+                && net.minecraft.client.Minecraft.getMinecraft().thePlayer.getItemInUseDuration() > 2) {
+            EntityPlayer player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;
             BowHandler.BowProperties properties = new BowHandler.BowProperties(stack, player);
             int power = (int) Math.min((float) player.getItemInUseDuration() / (float) properties.getDrawTicks() * 100.0F, 100.0F);
             list.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.power.txt") + ": " + InfoHelper.HITC()
@@ -312,13 +310,13 @@ public class ChaosBow extends ItemBow
                     list.add(field.getTooltipInfo());
             }
             list.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.charge.txt") + ": " + InfoHelper.HITC()
-                    + Utills.formatNumber(getEnergyStored(stack)) + " / "
-                    + Utills.formatNumber(getMaxEnergyStored(stack)));
-            if (BrandonsCore.proxy.getClientPlayer() != null) {
+                    + DECompat.formatNumber(getEnergyStored(stack)) + " / "
+                    + DECompat.formatNumber(getMaxEnergyStored(stack)));
+            if (net.minecraft.client.Minecraft.getMinecraft().thePlayer != null) {
                 BowHandler.BowProperties properties = new BowHandler.BowProperties(stack,
-                        BrandonsCore.proxy.getClientPlayer());
+                        net.minecraft.client.Minecraft.getMinecraft().thePlayer);
                 list.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.rfPerShot.txt") + ": "
-                        + InfoHelper.HITC() + Utills.addCommas(properties.calculateEnergyCost()));
+                        + InfoHelper.HITC() + DECompat.addCommas(properties.calculateEnergyCost()));
                 if (!properties.canFire() && properties.cantFireMessage != null)
                     list.add(EnumChatFormatting.DARK_RED + StatCollector.translateToLocal(properties.cantFireMessage));
             }

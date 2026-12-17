@@ -1,16 +1,14 @@
 package com.denfop.integration.de;
 
-import com.brandon3055.brandonscore.BrandonsCore;
-import com.brandon3055.brandonscore.common.utills.DataUtills;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
+import com.brandon3055.draconicevolution.common.utils.DataUtils;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.DraconicEvolution;
-import com.brandon3055.draconicevolution.client.keybinding.KeyBindings;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
 import com.brandon3055.draconicevolution.common.network.ToolModePacket;
-import com.brandon3055.draconicevolution.common.utills.IConfigurableItem;
-import com.brandon3055.draconicevolution.common.utills.IUpgradableItem;
-import com.brandon3055.draconicevolution.common.utills.ItemConfigField;
+import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
+import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
+import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.google.common.collect.Sets;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -25,8 +23,6 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.ForgeHooks;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 
 import java.util.HashSet;
 import java.util.List;
@@ -155,12 +151,7 @@ public class ToolBase extends RFItemBase {
 
     @SideOnly(Side.CLIENT)
     public void addAditionalInformation(List<String> list) {
-        String key;
-        if (KeyBindings.toolConfig.getKeyCode() >= 0 && KeyBindings.toolConfig.getKeyCode() < 256) {
-            key = Keyboard.getKeyName(KeyBindings.toolConfig.getKeyCode());
-        } else {
-            key = Mouse.getButtonName(KeyBindings.toolConfig.getKeyCode() + 101);
-        }
+        String key = "right-click";
         list.add(StatCollector.translateToLocal("info.de.press.txt") + " " + key + " "
                 + StatCollector.translateToLocal("info.de.toOpenConfigGUI.txt"));
     }
@@ -171,9 +162,9 @@ public class ToolBase extends RFItemBase {
     }
 
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote && !BrandonsCore.proxy.isDedicatedServer()) {
+        if (!world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
-        } else if (world.isRemote && BrandonsCore.proxy.getMCServer() == null) {
+        } else if (world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
             DraconicEvolution.network.sendToServer(
                     new ToolModePacket(InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown()));
@@ -194,7 +185,7 @@ public class ToolBase extends RFItemBase {
                     if (aoe > (Integer) field.max)
                         aoe = (Integer) field.min;
                     field.value = aoe;
-                    DataUtills.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
+                    DataUtils.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
                             field.value, field.datatype, field.name);
                 }
             }
@@ -207,7 +198,7 @@ public class ToolBase extends RFItemBase {
                     if (aoe > (Integer) field.max)
                         aoe = (Integer) field.min;
                     field.value = aoe;
-                    DataUtills.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
+                    DataUtils.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
                             field.value, field.datatype, field.name);
                 }
             }
@@ -220,7 +211,7 @@ public class ToolBase extends RFItemBase {
                     if (aoe > (Integer) field.max)
                         aoe = (Integer) field.min;
                     field.value = aoe;
-                    DataUtills.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
+                    DataUtils.writeObjectToCompound(IConfigurableItem.ProfileHelper.getProfileCompound(stack),
                             field.value, field.datatype, field.name);
                 }
             }

@@ -1,19 +1,17 @@
 package com.denfop.integration.de;
 
-import com.brandon3055.brandonscore.BrandonsCore;
-import com.brandon3055.brandonscore.common.utills.InfoHelper;
-import com.brandon3055.brandonscore.common.utills.ItemNBTHelper;
-import com.brandon3055.brandonscore.common.utills.Utills;
+import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.common.ModItems;
 import com.brandon3055.draconicevolution.common.entity.EntityPersistentItem;
 import com.brandon3055.draconicevolution.common.handler.BalanceConfigHandler;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
 import com.brandon3055.draconicevolution.common.items.armor.ICustomArmor;
 import com.brandon3055.draconicevolution.common.items.tools.baseclasses.ToolBase;
-import com.brandon3055.draconicevolution.common.utills.IConfigurableItem;
-import com.brandon3055.draconicevolution.common.utills.IInventoryTool;
-import com.brandon3055.draconicevolution.common.utills.IUpgradableItem;
-import com.brandon3055.draconicevolution.common.utills.ItemConfigField;
+import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
+import com.brandon3055.draconicevolution.common.utils.IInventoryTool;
+import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
+import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.brandon3055.draconicevolution.integration.ModHelper;
 import com.denfop.Constants;
 import com.denfop.IUCore;
@@ -414,11 +412,11 @@ public class ChaosArmor extends ItemArmor implements ISpecialArmor, IConfigurabl
     public List<String> getUpgradeStats(ItemStack stack) {
         List<String> strings = new ArrayList<>();
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.RFCapacity.txt") + ": "
-                + InfoHelper.HITC() + Utills.formatNumber(getMaxEnergyStored(stack)));
+                + InfoHelper.HITC() + DECompat.formatNumber(getMaxEnergyStored(stack)));
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.ShieldCapacity.txt") + ": "
                 + InfoHelper.HITC() + (int) getProtectionPoints(stack));
         strings.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.ShieldRecovery.txt") + ": "
-                + InfoHelper.HITC() + Utills.round(getRecoveryPoints(stack) * 0.2D, 10.0D) + " EPS");
+                + InfoHelper.HITC() + DECompat.round(getRecoveryPoints(stack) * 0.2D, 10.0D) + " EPS");
         return strings;
     }
 
@@ -461,7 +459,7 @@ public class ChaosArmor extends ItemArmor implements ISpecialArmor, IConfigurabl
 
     public float getJumpModifier(ItemStack stack, EntityPlayer player) {
         if (IConfigurableItem.ProfileHelper.getBoolean(stack, "ArmorSprintOnly", false))
-            return (player.isSprinting() || BrandonsCore.proxy.isCtrlDown())
+            return (player.isSprinting() || InfoHelper.isCtrlKeyDown())
                     ? IConfigurableItem.ProfileHelper.getFloat(stack, "ArmorJumpMult", 0.0F)
                     : (IConfigurableItem.ProfileHelper.getFloat(stack, "ArmorJumpMult", 0.0F) / 5.0F);
         return IConfigurableItem.ProfileHelper.getFloat(stack, "ArmorJumpMult", 0.0F);
@@ -469,7 +467,7 @@ public class ChaosArmor extends ItemArmor implements ISpecialArmor, IConfigurabl
 
     public boolean hasHillStep(ItemStack stack, EntityPlayer player) {
         if (IConfigurableItem.ProfileHelper.getBoolean(stack, "ArmorSprintOnly", false))
-            return ((player.isSprinting() || BrandonsCore.proxy.isCtrlDown())
+            return ((player.isSprinting() || InfoHelper.isCtrlKeyDown())
                     && IConfigurableItem.ProfileHelper.getBoolean(stack, "ArmorHillStep", true));
         return IConfigurableItem.ProfileHelper.getBoolean(stack, "ArmorHillStep", true);
     }
@@ -485,7 +483,7 @@ public class ChaosArmor extends ItemArmor implements ISpecialArmor, IConfigurabl
 
     public float getFlightSpeedModifier(ItemStack stack, EntityPlayer player) {
         if (IConfigurableItem.ProfileHelper.getBoolean(stack, "EffectiveOnSprint", false))
-            return BrandonsCore.proxy.isCtrlDown()
+            return InfoHelper.isCtrlKeyDown()
                     ? IConfigurableItem.ProfileHelper.getFloat(stack, "ArmorFlightSpeedMult", 0.0F)
                     : 0.0F;
         return IConfigurableItem.ProfileHelper.getFloat(stack, "ArmorFlightSpeedMult", 0.0F);
@@ -493,7 +491,7 @@ public class ChaosArmor extends ItemArmor implements ISpecialArmor, IConfigurabl
 
     public float getFlightVModifier(ItemStack stack, EntityPlayer player) {
         if (IConfigurableItem.ProfileHelper.getBoolean(stack, "EffectiveOnSprint", false))
-            return BrandonsCore.proxy.isCtrlDown()
+            return InfoHelper.isCtrlKeyDown()
                     ? IConfigurableItem.ProfileHelper.getFloat(stack, "VerticalAcceleration", 0.0F)
                     : 0.0F;
         return IConfigurableItem.ProfileHelper.getFloat(stack, "VerticalAcceleration", 0.0F);

@@ -40,9 +40,19 @@ minecraft {
     runDir = "eclipse"
 }
 
+// Resolve the latest GTNH API artifact before compilation and release packaging.
+task updateGtnhDraconicEvolution(type: Exec) {
+    commandLine 'python3', 'scripts/update_gtnh_de.py'
+}
+
+compileJava.dependsOn updateGtnhDraconicEvolution
+
 dependencies {
     compile 'org.jetbrains:annotations:23.0.0'
-    compile fileTree('libs')
+    compile fileTree(dir: 'libs', include: ['*.jar'], exclude: [
+            'BrandonsCore-*.jar',
+            'Draconic-Evolution-1.7.10-*.jar'
+    ])
 }
 processResources
 {
