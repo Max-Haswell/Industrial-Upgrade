@@ -76,8 +76,13 @@ jobs:
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           version="${RELEASE_TAG#v}"
-          main_jar="build/libs/IndustrialUpgrade-${version}.jar"
-          test -f "$main_jar"
+          echo "Built jars:"
+          find build/libs -maxdepth 1 -type f -name '*.jar' -print
+          main_jar="$(find build/libs -maxdepth 1 -type f -name "IndustrialUpgrade-${version}*.jar" ! -name '*-deobf.jar' ! -name '*-sources.jar' -print -quit)"
+          if [[ -z "$main_jar" ]]; then
+            echo "No production jar found for version ${version}."
+            exit 1
+          fi
           python3 scripts/package_release.py "$main_jar" "$version"
 
       - name: Upload client and server jars to GitHub Release
