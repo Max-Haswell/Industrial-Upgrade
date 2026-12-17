@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # For a manual recovery run, build the exact tagged source.
+          # Fetch all commits/tags for per-commit release notes and the history-aware build.
+          fetch-depth: 0
           ref: ${{ github.ref }}
 
       - name: Set up JDK 8
