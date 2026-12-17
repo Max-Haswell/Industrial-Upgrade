@@ -1,0 +1,59 @@
+name: Version and publish every commit
+
+on:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: write
+
+jobs:
+  tag-release:
+    # Avoid recursion from the version-bump commit created by this workflow.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calculate release version from commits
+        id: version
+        shell: bash
+        run: |
+          git fetch --tags --force
+          latest_tag="$(git tag -l 'v[0-9]*' --sort=-version:refname | head -n 1)"
+          if [[ -z "$latest_tag" ]]; then
+            base=0
+            count=$(git rev-list --count HEAD)
+          else
+            base="${latest_tag#v}"
+            count=$(git rev-list --count "${latest_tag}..HEAD")
+          fi
+          if [[ "$count" -lt 1 ]]; then
+            echo 'No new commits to release.'
+            exit 0
+          fi
+          next=$((base + count))
+          echo "number=$next" >> "$GITHUB_OUTPUT"
+          echo "tag=v$next" >> "$GITHUB_OUTPUT"
+          sed -i -E "s/^version = \"[0-9]+\"/version = \"$next\"/" build.gradle
+          sed -i -E "s/MOD_VERSION = \"[0-9]+\"/MOD_VERSION = \"$next\"/" src/main/java/com/denfop/Constants.java
+          sed -i -E "s/^Version:[0-9]+/Version:$next/" version.txt
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build.gradle src/main/java/com/denfop/Constants.java version.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Set release version $next"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi
+          git tag -a "v$next" -m "Release v$next"
+          git push origin "v$next"
+
+      - name: Create source release
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ steps.version.outputs.tag }}" --title "Industrial Upgrade ${{ steps.version.outputs.tag }}" --notes "Automated release for commit(s) pushed to $GITHUB_REF_NAME. Jar build follows in the release workflow."
