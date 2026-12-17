@@ -24,7 +24,7 @@
 
 - На каждый тег workflow `.github/workflows/release.yml` собирает два файла:
   `IndustrialUpgrade-vN-client.jar` (без обязательной зависимости EventHelper) и
-  `IndustrialUpgrade-vN-server.jar` (в `mcmod.info` задано `required-after:EventHelper`).
+  `Industrial.Upgrade-vN-server.jar` (в `mcmod.info` задано `required-after:EventHelper`).
   Оба файла прикрепляются к одному GitHub Release для версии N.
 - EventHelper — серверная библиотека для Bukkit/приват-плагинов; исходники Industrial Upgrade
   сейчас напрямую не вызывают её API. Серверный вариант объявляет обязательную зависимость

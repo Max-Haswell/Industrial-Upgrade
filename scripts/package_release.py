@@ -14,7 +14,7 @@ version = sys.argv[2]
 out = Path("release-artifacts")
 out.mkdir(exist_ok=True)
 client = out / f"IndustrialUpgrade-v{version}-client.jar"
-server = out / f"IndustrialUpgrade-v{version}-server.jar"
+server = out / f"Industrial.Upgrade-v{version}-server.jar"
 
 with zipfile.ZipFile(source, "r") as original:
     if "mcmod.info" not in original.namelist():

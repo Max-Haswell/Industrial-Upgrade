@@ -103,7 +103,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
-          title="Industrial Upgrade $RELEASE_TAG"
+          title="Industrial Upgrade - $RELEASE_TAG"
           notes="Готовые сборки для Minecraft 1.7.10: client не требует EventHelper; server требует EventHelper."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" release-artifacts/*.jar --clobber
