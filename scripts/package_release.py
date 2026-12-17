@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create distinct client/server release jars from the ForgeGradle output."""
+import copy
 import json
-import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -34,8 +34,8 @@ with zipfile.ZipFile(source, "r") as original:
         with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as packaged:
             for item in original.infolist():
                 if item.filename == "mcmod.info":
-                    packaged.writestr(item, replacement)
+                    packaged.writestr(copy.copy(item), replacement)
                 else:
-                    packaged.writestr(item, original.read(item.filename))
+                    packaged.writestr(copy.copy(item), original.read(item.filename))
 
 print(f"Created {client} and {server}")
