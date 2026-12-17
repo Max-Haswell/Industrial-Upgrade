@@ -47,7 +47,8 @@ jobs:
         shell: bash
         run: |
           if [[ -f gradle-build.log ]]; then
-            tail -n 80 gradle-build.log | sed 's/^/::error::/'
+            grep -E -A 12 -B 3 'What went wrong:|Could not resolve|Could not find|failed to|FAILURE:|error:|Exception|No such method' gradle-build.log | head -n 120 | sed 's/^/::error::/' || true
+            tail -n 8 gradle-build.log | sed 's/^/::error::/'
           fi
 
       - name: Upload build log for diagnosis
