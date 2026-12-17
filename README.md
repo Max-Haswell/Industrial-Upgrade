@@ -2,6 +2,8 @@
 
 ### Industrial Upgrade
 
+Automatic update checking is disabled by default because the legacy checker points to an upstream manifest that is not maintained by this project.
+
 Industrial Upgrade is a global add-on with different and interesting things that diversify not only IC2 itself, but also your survival.
 There was little accent on the panel (15 main and 11 additional). Each panel has its own level of pollution, dependence on the phases of the sun and moon, and has many modules for pumping!
 Added 9 rotors and 10 different fuel rods so that the player can develop not only in the solar energy branch, but also in wind and nuclear energy.

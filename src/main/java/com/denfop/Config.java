@@ -594,7 +594,7 @@ public class Config {
         molecular36 = config.get("Crafts Molecular Transformer", "Caravky ingot", 900000D).getDouble(900000D);
         molecular37 = config.get("Crafts Molecular Transformer", "Iridium ingot(from Iridium Ore Ic2)", 50000).getDouble(50000);
 
-        disableUpdateCheck = config.get("general", "Disable Update Check ", false).getBoolean(false);
+        disableUpdateCheck = config.get("general", "Disable Update Check ", true).getBoolean(true);
         promt = config.get("general", "Enable prompt about information a panel", true).getBoolean(true);
 
         SolidMatterStorage = config.get("Solid Matter Generator Storage", "Matter Generator Storage", 5E7D).getDouble(5E7D);
