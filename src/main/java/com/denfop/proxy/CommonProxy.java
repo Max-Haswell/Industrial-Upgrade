@@ -420,7 +420,7 @@ public class CommonProxy implements IGuiHandler {
     }
 
     public void integration() {
-        Config.DraconicLoaded = Loader.isModLoaded("DraconicEvolution");
+        Config.DraconicLoaded = Config.isDraconicIntegrationAvailable();
         Config.AvaritiaLoaded = Loader.isModLoaded("Avaritia");
         Config.BotaniaLoaded = Loader.isModLoaded("Botania");
         Config.EnchantingPlus = Loader.isModLoaded("eplus");

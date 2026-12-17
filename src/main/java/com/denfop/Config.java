@@ -1,8 +1,10 @@
 package com.denfop;
 
+import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.common.config.Configuration;
+import org.apache.logging.log4j.Level;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -10,6 +12,21 @@ import java.util.Collections;
 import java.util.List;
 
 public class Config {
+
+    private static final String DRACONIC_UPGRADABLE_ITEM_API =
+            "com.brandon3055.draconicevolution.common.utills.IUpgradableItem";
+
+    public static boolean isDraconicIntegrationAvailable() {
+        if (!Loader.isModLoaded("DraconicEvolution")) {
+            return false;
+        }
+        try {
+            Class.forName(DRACONIC_UPGRADABLE_ITEM_API, false, Config.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError incompatibleApi) {
+            return false;
+        }
+    }
 
     public static final List<String> EntityList = new ArrayList<>();
     public static final List<Integer> DimensionList = new ArrayList<>();
@@ -460,7 +477,10 @@ public class Config {
         uran233RodHeat = config.get("Configuration of reactor`s rods", "Uran233_Heat", 1).getInt(1);
         uran233Power = config.get("Configuration of reactor`s rods", "Uran233_Power", 3D).getDouble(3D);
         Thaumcraft = Loader.isModLoaded("Thaumcraft");
-        DraconicLoaded = Loader.isModLoaded("DraconicEvolution");
+        DraconicLoaded = isDraconicIntegrationAvailable();
+        if (Loader.isModLoaded("DraconicEvolution") && !DraconicLoaded) {
+            FMLLog.log(Level.WARN, "[Industrial Upgrade] Draconic Evolution was detected, but its legacy IUpgradableItem API is missing; disabling the optional integration to avoid a startup crash.");
+        }
         AvaritiaLoaded = Loader.isModLoaded("Avaritia");
         BotaniaLoaded = Loader.isModLoaded("Botania");
         EnchantingPlus = Loader.isModLoaded("eplus");
