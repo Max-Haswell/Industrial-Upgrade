@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Generate one release-note row per commit between the previous tag and this tag."""
+import re
+import subprocess
+import sys
+
+REPO = "https://github.com/Max-Haswell/Industrial-Upgrade"
+BASELINE = "281164e462a352f7d8c6cfa9835cf9eec70b4b1f"
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def numeric_tag(tag):
+    match = re.fullmatch(r"v(\d+)", tag)
+    return int(match.group(1)) if match else None
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: release_notes.py vN")
+    tag = sys.argv[1]
+    version = numeric_tag(tag)
+    if version is None:
+        raise SystemExit("release tag must be v followed by an integer, e.g. v1")
+
+    tags = [item for item in git("tag", "--list", "v[0-9]*").splitlines() if numeric_tag(item) is not None]
+    previous = [item for item in tags if numeric_tag(item) < version]
+    base = max(previous, key=numeric_tag) if previous else BASELINE
+    if previous:
+        base = git("rev-parse", f"{base}^{{}}")
+
+    target = git("rev-parse", f"{tag}^{{}}")
+    entries = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", f"{base}..{target}")
+    rows = []
+    translations = {
+        "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
+        "Set up v1 releases and automated publishing": "Подготовлена первая версия v1 и автоматическая публикация релизов",
+    }
+    for line in entries.splitlines():
+        commit, subject = line.split("\t", 1)
+        description = translations.get(subject, subject).replace("|", "\\|").strip()
+        short = commit[:7]
+        rows.append(f"| {len(rows) + 1} | {description} | [`{short}`]({REPO}/commit/{commit}) |")
+    if not rows:
+        rows.append("| 1 | Подготовлена сборка Industrial Upgrade для этого выпуска | Коммиты отсутствуют |")
+
+    print("## Внесённые изменения\n")
+    print("| # | Описание изменения | Коммит |")
+    print("|---:|---|---|")
+    print("\n".join(rows))
+    print("\n---\n\n## Установка\n")
+    print("1. Установите Minecraft 1.7.10 и совместимый Forge (сборка использует Forge 10.13.4.1614).")
+    print(f"2. На клиенте поместите `Industrial.Upgrade-{tag}-client.jar` в папку `mods`.")
+    print(f"3. На сервере поместите `Industrial.Upgrade-{tag}-server.jar` в папку `mods` вместо клиентского JAR.")
+    print("4. Установите на сервер [EventHelper](https://github.com/Max-Haswell/EventHelper). Клиентская сборка EventHelper не требует.")
+    print("5. Удалите предыдущие версии Industrial Upgrade на клиенте и сервере, если таковые имеются.")
+
+
+if __name__ == "__main__":
+    main()

@@ -98,15 +98,20 @@ jobs:
             unzip -p "$jar" mcmod.info 2>/dev/null | head -n 5 | sed 's/^/::error::/' || true
           done
 
-      - name: Upload client and server jars to GitHub Release
+      - name: Generate per-commit release notes
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: python3 scripts/release_notes.py "$RELEASE_TAG" > RELEASE_NOTES.md
+
+      - name: Publish jars and release notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           title="Industrial Upgrade - $RELEASE_TAG"
-          notes="Готовые сборки для Minecraft 1.7.10: client не требует EventHelper; server требует EventHelper."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$title" --notes-file RELEASE_NOTES.md
             gh release upload "$RELEASE_TAG" release-artifacts/*.jar --clobber
           else
-            gh release create "$RELEASE_TAG" release-artifacts/*.jar --title "$title" --notes "$notes"
+            gh release create "$RELEASE_TAG" release-artifacts/*.jar --title "$title" --notes-file RELEASE_NOTES.md
           fi
