@@ -49,6 +49,9 @@ def main():
     rows = []
     for line in entries.splitlines():
         commit, subject = line.split("\t", 1)
+        # Version-bump commits are release plumbing, not user-facing changes.
+        if re.fullmatch(r"Set (?:release )?version(?: for release)? v?\d+", subject):
+            continue
         description = translations.get(subject, subject).replace("|", "\\|").strip()
         short = commit[:7]
         rows.append(f"| {len(rows) + 1} | {description} | [`{short}`]({REPO}/commit/{commit}) |")
