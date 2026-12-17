@@ -13,6 +13,8 @@ jobs:
     # Avoid recursion from the version-bump commit created by this workflow.
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,6 +25,7 @@ jobs:
         id: version
         shell: bash
         run: |
+          set -euo pipefail
           git fetch --tags --force
           latest_tag="$(git tag -l 'v[0-9]*' --sort=-version:refname | head -n 1)"
           if [[ -z "$latest_tag" ]]; then
@@ -52,3 +55,10 @@ jobs:
           git tag -a "v$next" -m "Release v$next"
           git push origin "v$next"
 
+  build-and-publish:
+    needs: tag-release
+    if: needs.tag-release.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag-release.outputs.tag }}
+    secrets: inherit
