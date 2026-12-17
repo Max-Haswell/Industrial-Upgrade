@@ -31,11 +31,24 @@ jobs:
 
       # ForgeGradle 1.2 requires an old Gradle runtime. gradle/actions/setup-gradle
       # configures caching, but does not install a Gradle distribution.
-      - name: Set up Gradle 2.7 and build
-        uses: gradle/gradle-build-action@v2
+      - name: Install Gradle 2.7
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '2.7'
-          arguments: build --no-daemon -x test
+
+      - name: Build mod
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle build --no-daemon -x test --stacktrace --info 2>&1 | tee gradle-build.log
+
+      - name: Upload build log for diagnosis
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log-${{ github.run_id }}
+          path: gradle-build.log
+          if-no-files-found: ignore
 
       - name: Package client and server jars
         shell: bash
@@ -51,4 +64,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: gh release upload "$RELEASE_TAG" release-artifacts/*.jar --clobber
+        run: |
+          title="Industrial Upgrade $RELEASE_TAG"
+          notes="Готовые сборки для Minecraft 1.7.10: client не требует EventHelper; server требует EventHelper."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-artifacts/*.jar --clobber
+          else
+            gh release create "$RELEASE_TAG" release-artifacts/*.jar --title "$title" --notes "$notes"
+          fi

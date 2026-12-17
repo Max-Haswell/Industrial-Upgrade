@@ -52,8 +52,3 @@ jobs:
           git tag -a "v$next" -m "Release v$next"
           git push origin "v$next"
 
-      - name: Create source release
-        if: steps.version.outputs.tag != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${{ steps.version.outputs.tag }}" --title "Industrial Upgrade ${{ steps.version.outputs.tag }}" --notes "Automated release for commit(s) pushed to $GITHUB_REF_NAME. Jar build follows in the release workflow."
