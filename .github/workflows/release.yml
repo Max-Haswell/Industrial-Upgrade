@@ -42,6 +42,14 @@ jobs:
           set -o pipefail
           gradle build --no-daemon -x test --stacktrace --info 2>&1 | tee gradle-build.log
 
+      - name: Expose build failure in Actions annotations
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f gradle-build.log ]]; then
+            tail -n 80 gradle-build.log | sed 's/^/::error::/'
+          fi
+
       - name: Upload build log for diagnosis
         if: failure()
         uses: actions/upload-artifact@v4
