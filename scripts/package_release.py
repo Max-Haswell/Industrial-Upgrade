@@ -13,7 +13,7 @@ source = Path(sys.argv[1])
 version = sys.argv[2]
 out = Path("release-artifacts")
 out.mkdir(exist_ok=True)
-client = out / f"IndustrialUpgrade-v{version}-client.jar"
+client = out / f"Industrial.Upgrade-v{version}-client.jar"
 server = out / f"Industrial.Upgrade-v{version}-server.jar"
 
 with zipfile.ZipFile(source, "r") as original:
