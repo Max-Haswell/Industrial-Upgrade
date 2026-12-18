@@ -32,4 +32,14 @@ jobs:
         with:
           gradle-version: '5.6.4'
       - name: Compile and build
-        run: gradle build --no-daemon -x test --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle build --no-daemon -x test --stacktrace --info 2>&1 | tee gradle-build.log
+      - name: Publish concise build diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f gradle-build.log ]]; then
+            grep -E -A 8 -B 2 'What went wrong:|Could not resolve|Could not find|error:|FAILURE:|Exception|No such method' gradle-build.log | head -n 160 | sed 's/^/::error::/' || true
+          fi
