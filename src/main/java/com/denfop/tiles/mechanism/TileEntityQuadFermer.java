@@ -82,18 +82,23 @@ public class TileEntityQuadFermer extends TileEntityMultiMachine {
             int size = 1;
             if (this.inputSlots.get1(i) != null)
                 if (this.modulesize) {
-                    for (int j = 0; ; j++) {
-                        ItemStack stack = new ItemStack(this.inputSlots.get1(i).getItem(), j, this.inputSlots.get1(i).getItemDamage());
-                        if (recipe != null) {
+                    ItemStack inputStack = this.inputSlots.get1(i);
+                    boolean foundProcessSize = false;
+                    if (recipe != null) {
+                        for (int j = 1; j <= inputStack.stackSize; j++) {
+                            ItemStack stack = new ItemStack(inputStack.getItem(), j, inputStack.getItemDamage());
                             if (recipe.getOutputFor(stack, false) != null) {
                                 size = j;
+                                foundProcessSize = true;
                                 break;
                             }
-                        } else if (this.inputSlots instanceof InvSlotProcessableMultiSmelting) {
-                            size = 1;
-                            break;
-
                         }
+                    } else if (this.inputSlots instanceof InvSlotProcessableMultiSmelting) {
+                        size = 1;
+                        foundProcessSize = true;
+                    }
+                    if (!foundProcessSize) {
+                        continue;
                     }
                     size = (int) Math.floor((float) this.inputSlots.get1(i).stackSize / size);
                     int size1 = 0;

@@ -47,6 +47,14 @@ class NullGuardRegressionTest(unittest.TestCase):
             source,
         )
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_multimachine_and_farmer_recipe_size_searches_are_bounded(self):
+        paths = (
+            ROOT / "src/main/java/com/denfop/tiles/base/TileEntityMultiMachine.java",
+            *(ROOT / f"src/main/java/com/denfop/tiles/mechanism/TileEntity{name}.java"
+              for name in ("Fermer", "DoubleFermer", "TripleFermer", "QuadFermer")),
+        )
+        for path in paths:
+            source = path.read_text(encoding="utf-8")
+            self.assertNotIn("for (int j = 0; ; j++)", source)
+            self.assertIn("j <= inputStack.stackSize", source)
+            self.assertIn("if (!foundProcessSize)", source)
