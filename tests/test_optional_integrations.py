@@ -11,6 +11,12 @@ class OptionalIntegrationTest(unittest.TestCase):
         self.assertNotIn("certificateFingerprint", source)
         self.assertNotIn("denfop-certificate", source)
 
+    def test_github_release_checks_use_workflow_token(self):
+        for filename in ("update_gtnh_de.py", "update_gtnh_ccc.py"):
+            source = (ROOT / "scripts" / filename).read_text(encoding="utf-8")
+            self.assertIn('os.environ.get("GH_TOKEN")', source)
+            self.assertIn('headers["Authorization"]', source)
+
     def test_galacticraft_dev_jar_replaces_redundant_api_jar(self):
         updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
         self.assertIn('(\"Galacticraft\", \"Galacticraft-\", \"Galacticraft-\")', updater)
