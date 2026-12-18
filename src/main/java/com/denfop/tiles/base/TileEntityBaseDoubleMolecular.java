@@ -145,20 +145,34 @@ public abstract class TileEntityBaseDoubleMolecular extends TileEntityElectricMa
                 int size2 = 0;
                 boolean getrecipe = false;
                 ItemStack output1 = null;
-                for (int i = 0; !getrecipe; i++)
-                    for (int j = 0; j < 8; j++) {
-                        ItemStack stack = new ItemStack(this.inputSlot.get(0).getItem(), i, this.inputSlot.get().getItemDamage());
-                        ItemStack stack1 = new ItemStack(this.inputSlot.get(1).getItem(), j, this.inputSlot.get(1).getItemDamage());
-
-                        if (Recipes.doublemolecular.getOutputFor(stack, stack1, false, false) != null) {
+                ItemStack input0 = this.inputSlot.get(0);
+                ItemStack input1 = this.inputSlot.get(1);
+                if (input0 == null || input1 == null || input0.stackSize <= 0 || input1.stackSize <= 0) {
+                    this.energy = 0;
+                    this.maxEnergy = 0;
+                    setActive(false);
+                    return;
+                }
+                for (int i = 1; i <= input0.stackSize && !getrecipe; i++) {
+                    for (int j = 1; j <= input1.stackSize; j++) {
+                        ItemStack stack = new ItemStack(input0.getItem(), i, input0.getItemDamage());
+                        ItemStack stack1 = new ItemStack(input1.getItem(), j, input1.getItemDamage());
+                        RecipeOutput candidate = Recipes.doublemolecular.getOutputFor(stack, stack1, false, false);
+                        if (candidate != null && candidate.items != null && !candidate.items.isEmpty()) {
                             size = i;
                             size2 = j;
+                            output1 = candidate.items.get(0).copy();
                             getrecipe = true;
-                            output1=Recipes.doublemolecular.getOutputFor(stack, stack1, false, false).items.get(0);
                             break;
-
                         }
                     }
+                }
+                if (!getrecipe || size <= 0 || size2 <= 0 || output1 == null || output1.stackSize <= 0) {
+                    this.energy = 0;
+                    this.maxEnergy = 0;
+                    setActive(false);
+                    return;
+                }
 
                 size = (int) Math.floor((float) this.inputSlot.get(0).stackSize / size);
                 size2 = (int) Math.floor((float) this.inputSlot.get(1).stackSize / size2);

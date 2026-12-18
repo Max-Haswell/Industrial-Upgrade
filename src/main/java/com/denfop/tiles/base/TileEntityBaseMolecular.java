@@ -168,17 +168,31 @@ public abstract class TileEntityBaseMolecular extends TileEntityElectricMachine 
                 if (this.worldObj.provider.getWorldTime() % 200 == 0)
                     IC2.network.get().initiateTileEntityEvent(this, 2, true);
 
-                int size;
-                ItemStack output1;
-                for (int i = 0; ; i++) {
-                    ItemStack stack = new ItemStack(this.inputSlot.get().getItem(), i, this.inputSlot.get().getItemDamage());
-                    if (Recipes.molecular.getOutputFor(stack, false) != null) {
+                int size = 0;
+                ItemStack output1 = null;
+                ItemStack input = this.inputSlot.get();
+                if (input == null || input.stackSize <= 0) {
+                    this.energy = 0;
+                    this.maxEnergy = 0;
+                    setActive(false);
+                    return;
+                }
+                for (int i = 1; i <= input.stackSize; i++) {
+                    ItemStack stack = new ItemStack(input.getItem(), i, input.getItemDamage());
+                    RecipeOutput candidate = Recipes.molecular.getOutputFor(stack, false);
+                    if (candidate != null && candidate.items != null && !candidate.items.isEmpty()) {
                         size = i;
-                        output1= Recipes.molecular.getOutputFor(stack, false).items.get(0);
+                        output1 = candidate.items.get(0).copy();
                         break;
                     }
                 }
-                size = (int) Math.floor((float) this.inputSlot.get().stackSize / size);
+                if (size <= 0 || output1 == null || output1.stackSize <= 0) {
+                    this.energy = 0;
+                    this.maxEnergy = 0;
+                    setActive(false);
+                    return;
+                }
+                size = (int) Math.floor((float) input.stackSize / size);
                 int size1 = this.outputSlot.get() != null ? (64 - this.outputSlot.get().stackSize)/output1.stackSize : 64/output1.stackSize;
 
                 size = Math.min(size1, size);

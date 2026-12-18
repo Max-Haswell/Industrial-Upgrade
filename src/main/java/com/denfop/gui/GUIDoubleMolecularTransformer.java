@@ -82,31 +82,38 @@ public class GUIDoubleMolecularTransformer extends GUIBaseMolecularTranformer {
                         this.xoffset + 60, this.yoffset + 80, 4210752);
 
             } else {
+                ItemStack input0 = this.container.base.inputSlot.get(0);
+                ItemStack input1 = this.container.base.inputSlot.get(1);
+                if (input0 == null || input1 == null) {
+                    return;
+                }
                 ItemStack output2 = null;
+                RecipeOutput queuedOutput = null;
                 int size = 0;
                 int size2 = 0;
                 int col = 0;
                 int col1 = 0;
-                boolean getrecipe = false;
-                for (int i = 0; !getrecipe; i++)
-                    for (int j = 0; j < 4; j++) {
-                        ItemStack stack = new ItemStack(this.container.base.inputSlot.get(0).getItem(), i, this.container.base.inputSlot.get().getItemDamage());
-                        ItemStack stack1 = new ItemStack(this.container.base.inputSlot.get(1).getItem(), j, this.container.base.inputSlot.get(1).getItemDamage());
-
-                        if (Recipes.doublemolecular.getOutputFor(stack, stack1, false, false) != null) {
+                for (int i = 1; i <= input0.stackSize && queuedOutput == null; i++) {
+                    for (int j = 1; j <= input1.stackSize; j++) {
+                        ItemStack stack = new ItemStack(input0.getItem(), i, input0.getItemDamage());
+                        ItemStack stack1 = new ItemStack(input1.getItem(), j, input1.getItemDamage());
+                        RecipeOutput candidate = Recipes.doublemolecular.getOutputFor(stack, stack1, false, false);
+                        if (candidate != null && candidate.items != null && !candidate.items.isEmpty()) {
                             size = i;
                             size2 = j;
                             col = i;
                             col1 = j;
-                            getrecipe = true;
-                            output2 = Recipes.doublemolecular.getOutputFor(stack, stack1, false, false).items.get(0);
+                            queuedOutput = candidate;
+                            output2 = candidate.items.get(0).copy();
                             break;
-
                         }
                     }
-
-                size = (int) Math.floor((float) this.container.base.inputSlot.get().stackSize / size);
-                size2 = (int) Math.floor((float) this.container.base.inputSlot.get(1).stackSize / size2);
+                }
+                if (queuedOutput == null || output2 == null || size <= 0 || size2 <= 0 || output2.stackSize <= 0) {
+                    return;
+                }
+                size = (int) Math.floor((float) input0.stackSize / size);
+                size2 = (int) Math.floor((float) input1.stackSize / size2);
                 size = Math.min(size, size2);
 
                 int size1 = this.container.base.outputSlot.get() != null ? 64 - this.container.base.outputSlot.get().stackSize : 64;
@@ -122,9 +129,9 @@ public class GUIDoubleMolecularTransformer extends GUIBaseMolecularTranformer {
                     this.fontRendererObj.drawString(input + col1 * size + "x" + this.container.base.inputSlot.get(1).getDisplayName(),
                             this.xoffset + 60, this.yoffset + 36, 4210752);
 
-                    this.fontRendererObj.drawString(output + output2.stackSize * size + "x" + output1.items.get(0).getDisplayName(), this.xoffset + 60,
+                    this.fontRendererObj.drawString(output + output2.stackSize * size + "x" + queuedOutput.items.get(0).getDisplayName(), this.xoffset + 60,
                             this.yoffset + 47, 4210752);
-                    this.fontRendererObj.drawString(energyPerOperation + ModUtils.getString(output1.metadata.getDouble("energy") * size) + " EU",
+                    this.fontRendererObj.drawString(energyPerOperation + ModUtils.getString(queuedOutput.metadata.getDouble("energy") * size) + " EU",
                             this.xoffset + 60, this.yoffset + 58, 4210752);
                     if (this.container.base.getProgress() * 100 <= 100)
                         this.fontRendererObj.drawString(

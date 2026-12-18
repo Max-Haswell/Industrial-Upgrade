@@ -75,18 +75,28 @@ public class GUIMolecularTransformer extends GUIBaseMolecularTranformer {
                         this.xoffset + 60, this.yoffset + 25 + 55, 4210752);
 
             } else {
-                ItemStack output2;
-                int size;
-                for (int i = 0; ; i++) {
-                    ItemStack stack = new ItemStack(this.container.base.inputSlot.get().getItem(), i, this.container.base.inputSlot.get().getItemDamage());
-                    if (Recipes.molecular.getOutputFor(stack, false) != null) {
+                ItemStack inputStack = this.container.base.inputSlot.get();
+                if (inputStack == null) {
+                    return;
+                }
+                ItemStack output2 = null;
+                RecipeOutput queuedOutput = null;
+                int size = 0;
+                for (int i = 1; i <= inputStack.stackSize; i++) {
+                    ItemStack stack = new ItemStack(inputStack.getItem(), i, inputStack.getItemDamage());
+                    RecipeOutput candidate = Recipes.molecular.getOutputFor(stack, false);
+                    if (candidate != null && candidate.items != null && !candidate.items.isEmpty()) {
                         size = i;
-                        output2 = Recipes.molecular.getOutputFor(stack, false).items.get(0);
+                        queuedOutput = candidate;
+                        output2 = candidate.items.get(0).copy();
                         break;
                     }
                 }
+                if (queuedOutput == null || output2 == null || size <= 0 || output2.stackSize <= 0) {
+                    return;
+                }
                 int col = size;
-                size = (int) Math.floor((float) this.container.base.inputSlot.get().stackSize / size);
+                size = (int) Math.floor((float) inputStack.stackSize / size);
                 int size1 = this.container.base.outputSlot.get() != null ? (64 - this.container.base.outputSlot.get().stackSize) / output2.stackSize : 64 / output2.stackSize;
 
                 size = Math.min(size1, size);
@@ -98,9 +108,9 @@ public class GUIMolecularTransformer extends GUIBaseMolecularTranformer {
                     this.fontRendererObj.drawString(input + col * size + "x" + this.container.base.inputSlot.get().getDisplayName(),
                             this.xoffset + 60, this.yoffset + 25, 4210752);
 
-                    this.fontRendererObj.drawString(output + output2.stackSize * size + "x" + output1.items.get(0).getDisplayName(), this.xoffset + 60,
+                    this.fontRendererObj.drawString(output + output2.stackSize * size + "x" + queuedOutput.items.get(0).getDisplayName(), this.xoffset + 60,
                             this.yoffset + 25 + 11, 4210752);
-                    this.fontRendererObj.drawString(energyPerOperation + ModUtils.getString(output1.metadata.getDouble("energy") * size) + " EU",
+                    this.fontRendererObj.drawString(energyPerOperation + ModUtils.getString(queuedOutput.metadata.getDouble("energy") * size) + " EU",
                             this.xoffset + 60, this.yoffset + 25 + 22, 4210752);
                     if (this.container.base.getProgress() * 100 <= 100)
                         this.fontRendererObj.drawString(

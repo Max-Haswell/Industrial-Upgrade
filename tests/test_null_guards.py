@@ -27,6 +27,19 @@ class NullGuardRegressionTest(unittest.TestCase):
             self.assertIn("output != null && output.items != null && !output.items.isEmpty()", source)
             self.assertIn("rec.items.get(0).copy()", source)
 
+    def test_molecular_recipe_searches_are_bounded_and_guard_missing_matches(self):
+        paths = (
+            ROOT / "src/main/java/com/denfop/tiles/base/TileEntityBaseMolecular.java",
+            ROOT / "src/main/java/com/denfop/tiles/base/TileEntityBaseDoubleMolecular.java",
+            ROOT / "src/main/java/com/denfop/gui/GUIMolecularTransformer.java",
+            ROOT / "src/main/java/com/denfop/gui/GUIDoubleMolecularTransformer.java",
+        )
+        for path in paths:
+            source = path.read_text(encoding="utf-8")
+            self.assertNotIn("for (int i = 0; ; i++)", source)
+            self.assertNotIn("for (int i = 0; !getrecipe; i++)", source)
+            self.assertIn("size <= 0", source)
+
     def test_crafting_event_checks_output_before_reading_its_item(self):
         source = (ROOT / "src/main/java/com/denfop/events/IUEventHandler.java").read_text(encoding="utf-8")
         self.assertIn(
