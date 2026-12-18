@@ -41,5 +41,6 @@ jobs:
         shell: bash
         run: |
           if [[ -f gradle-build.log ]]; then
-            grep -E -A 8 -B 2 'What went wrong:|Could not resolve|Could not find|error:|FAILURE:|Exception|No such method' gradle-build.log | head -n 160 | sed 's/^/::error::/' || true
+            echo 'Last 100 lines of Gradle output:'
+            tail -n 100 gradle-build.log | sed 's/^/::error::/' || true
           fi
