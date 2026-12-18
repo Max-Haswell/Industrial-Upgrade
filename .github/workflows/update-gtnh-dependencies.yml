@@ -1,0 +1,43 @@
+name: Update tracked GTNH dependencies
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-dependencies:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Download latest GTNH development dependencies
+        run: |
+          python3 scripts/update_gtnh_de.py
+          python3 scripts/update_gtnh_ccc.py
+          python3 scripts/update_gtnh_dependencies.py
+      - name: Refresh tracked dependency checksums
+        run: |
+          cd libs
+          sha256sum *.jar > SHA256SUMS
+      - name: Commit updated dependency binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A libs
+          if git diff --cached --quiet; then
+            echo 'All tracked GTNH dependency jars are already current.'
+            exit 0
+          fi
+          git commit -m 'Update GTNH dependency binaries'
+          git push origin "HEAD:${GITHUB_REF_NAME}"
