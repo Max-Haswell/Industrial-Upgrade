@@ -11,6 +11,16 @@ class WebMapTextureTest(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block/mechanism/BlockBaseMachine.java").read_text()
         self.assertIn("System.arraycopy(iconBuffer[1], 0, iconBuffer[0], 0, iconBuffer[1].length);", source)
 
+    def test_metadata_icon_lookups_use_bounds_checked_fallback(self):
+        root = Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block"
+        for source_path in root.rglob("*.java"):
+            source = source_path.read_text(encoding="utf-8")
+            self.assertNotRegex(source, r"return\s+iconBuffer\[blockMeta\]\[")
+        utility = (root / "BlockIconUtil.java").read_text(encoding="utf-8")
+        self.assertIn("metadata < icons.length", utility)
+        self.assertIn("index < row.length", utility)
+        self.assertIn("Blocks.iron_block.getIcon(0, 0)", utility)
+
     def test_cable_block_never_returns_a_null_icon(self):
         source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block/cable/BlockCable.java").read_text()
         icon_method = source.split("public IIcon getIcon(int side, int meta)", 1)[1].split("public String getUnlocalizedName", 1)[0]

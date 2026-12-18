@@ -110,14 +110,14 @@ public class BlockChargepad extends BlockContainer {
         int facing = (te instanceof TileEntityBlock) ? ((int) (((TileEntityBlock) te).getFacing())) : 0;
 
         if (this.isActive(world, x, y, z))
-            return iconBuffer[blockMeta][ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing] + 6];
+            return com.denfop.block.BlockIconUtil.get(iconBuffer, blockMeta, ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing] + 6);
 
-        return iconBuffer[blockMeta][ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing]];
+        return com.denfop.block.BlockIconUtil.get(iconBuffer, blockMeta, ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing]);
     }
 
     @Override
     public IIcon getIcon(int blockSide, int blockMeta) {
-        return iconBuffer[blockMeta][ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]];
+        return com.denfop.block.BlockIconUtil.get(iconBuffer, blockMeta, ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]);
     }
 
     @Override
