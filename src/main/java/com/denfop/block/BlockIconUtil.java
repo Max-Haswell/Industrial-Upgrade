@@ -15,6 +15,23 @@ public final class BlockIconUtil {
                 return row[index];
             }
         }
+        return fallback();
+    }
+
+    public static IIcon get(IIcon[][][] icons, int metadata, int variant, int index) {
+        if (icons != null && metadata >= 0 && metadata < icons.length) {
+            IIcon[][] variants = icons[metadata];
+            if (variants != null && variant >= 0 && variant < variants.length) {
+                IIcon[] row = variants[variant];
+                if (row != null && index >= 0 && index < row.length && row[index] != null) {
+                    return row[index];
+                }
+            }
+        }
+        return fallback();
+    }
+
+    private static IIcon fallback() {
         return Blocks.iron_block.getIcon(0, 0);
     }
 }

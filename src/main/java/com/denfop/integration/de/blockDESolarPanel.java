@@ -68,12 +68,12 @@ public class blockDESolarPanel extends BlockContainer {
         TileEntity te = world.getTileEntity(x, y, z);
         int facing = (te instanceof TileEntityBlock) ? ((TileEntityBlock) te).getFacing() : 0;
         TileEntitySolarPanel tile = (TileEntitySolarPanel) te;
-        return this.main_iconBuffer1[blockMeta][tile.solarType][ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing]];
+        return com.denfop.block.BlockIconUtil.get(this.main_iconBuffer1, blockMeta, tile.solarType, ClientProxy.sideAndFacingToSpriteOffset[blockSide][facing]);
 
     }
 
     public IIcon getIcon(int blockSide, int blockMeta) {
-        return this.main_iconBuffer1[blockMeta][0][ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]];
+        return com.denfop.block.BlockIconUtil.get(this.main_iconBuffer1, blockMeta, 0, ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]);
     }
 
     public void breakBlock(World world, int i, int j, int k, Block par5, int par6) {

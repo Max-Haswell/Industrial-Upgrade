@@ -61,13 +61,13 @@ public class BlockIngot1 extends Block {
     @Override
     public IIcon getIcon(final int blockSide, final int blockMeta) {
 
-        return this.IIconsList[blockMeta][ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]];
+        return com.denfop.block.BlockIconUtil.get(this.IIconsList, blockMeta, ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]);
     }
 
     @Override
     public IIcon getIcon(IBlockAccess world, int x, int y, int z, int blockSide) {
         int blockMeta = world.getBlockMetadata(x, y, z);
-        return this.IIconsList[blockMeta][ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]];
+        return com.denfop.block.BlockIconUtil.get(this.IIconsList, blockMeta, ClientProxy.sideAndFacingToSpriteOffset[blockSide][3]);
 
     }
 

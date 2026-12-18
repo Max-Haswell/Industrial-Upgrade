@@ -81,7 +81,11 @@ public class BlockIUFluid extends BlockFluidClassic {
 
 
     public IIcon getIcon(int side, int meta) {
-        return (side != 0 && side != 1) ? this.fluidIcon[1] : this.fluidIcon[0];
+        int index = (side != 0 && side != 1) ? 1 : 0;
+        if (this.fluidIcon != null && index < this.fluidIcon.length && this.fluidIcon[index] != null) {
+            return this.fluidIcon[index];
+        }
+        return com.denfop.block.BlockIconUtil.get(null, meta, index);
     }
 
     public String getUnlocalizedName() {

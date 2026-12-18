@@ -15,7 +15,7 @@ class WebMapTextureTest(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block"
         for source_path in root.rglob("*.java"):
             source = source_path.read_text(encoding="utf-8")
-            self.assertNotRegex(source, r"return\s+iconBuffer\[blockMeta\]\[")
+            self.assertNotRegex(source, r"return\s+(?:this\.)?(?:iconBuffer|IIconsList|main_iconBuffer1)\[blockMeta\]\[")
         utility = (root / "BlockIconUtil.java").read_text(encoding="utf-8")
         self.assertIn("metadata < icons.length", utility)
         self.assertIn("index < row.length", utility)
