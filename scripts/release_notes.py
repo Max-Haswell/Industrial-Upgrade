@@ -45,6 +45,19 @@ def main():
         translations = {
             "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
             "Set up v1 releases and automated publishing": "Подготовлена первая версия v1 и автоматическая публикация релизов",
+            "Switch Draconic Evolution integration to GTNH API": "Обновлена интеграция с Draconic Evolution GTNH",
+            "Add CI build validation for GTNH dependency": "Добавлена автоматическая проверка сборки с зависимостью GTNH",
+            "Use GTNH dev artifact for compilation": "Сборка переведена на GTNH-артефакт Draconic Evolution",
+            "Expose GTNH compilation diagnostics in CI": "Улучшен вывод ошибок компиляции в CI",
+            "Include tail of Gradle build log in CI diagnostics": "Улучшена диагностика ошибок сборки Gradle",
+            "Fix FML common handler package for 1.7.10": "Исправлена совместимость с Forge для Minecraft 1.7.10",
+            "Document dynamic GTNH Draconic Evolution artifact": "Добавлено описание автоматического обновления Draconic Evolution GTNH",
+            "Track and automate latest GTNH DE dependency": "Добавлено автоматическое обновление Draconic Evolution GTNH",
+            "Persist verified GTNH dependency binary": "Проверенный JAR Draconic Evolution сохраняется в репозитории",
+            "Update GTNH Draconic Evolution dependency": "Обновлена зависимость Draconic Evolution GTNH",
+            "Version GTNH dependency filename and remove sidecar": "Версия GTNH-релиза указана в имени JAR",
+            "Match upstream Draconic Evolution jar naming": "Имя JAR Draconic Evolution приведено к формату upstream",
+            "Update GTNH CodeChickenCore and remove separate CodeChickenLib": "Обновлена CodeChickenCore GTNH; удалена отдельная зависимость CodeChickenLib",
         }
     rows = []
     for line in entries.splitlines():
