@@ -6,6 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
+    def test_baubles_dependency_tracks_active_gtnh_replacement(self):
+        updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
+        self.assertIn('(\"Baubles-Expanded\", \"BaublesExpanded-\", \"BaublesExpanded-\")', updater)
+        self.assertIn('"Baubles-"', updater)
+
     def test_emt_solar_integration_uses_current_gtnh_array_api(self):
         source = (ROOT / "src/main/java/com/denfop/integration/emc/EMTIntegration.java").read_text()
         self.assertIn("EMTBlocks.solars", source)

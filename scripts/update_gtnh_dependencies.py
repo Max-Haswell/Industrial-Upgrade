@@ -18,7 +18,7 @@ DEPENDENCIES = [
     ("ForestryMC", "Forestry-", "forestry_"),
     ("ThaumicTinkerer", "ThaumicTinkerer-", "ThaumicTinkerer-"),
     ("waila", "Waila-", "Waila_"),
-    ("GTNH-Museum/Baubles", "Baubles-", "Baubles-"),
+    ("Baubles-Expanded", "BaublesExpanded-", "BaublesExpanded-"),
     ("Electro-Magic-Tools", "EMT-", "ElectroMagicTools-"),
     ("EnderCore", "endercore-", "EnderCore-"),
     ("Mantle", "Mantle-", "Mantle-"),
@@ -31,7 +31,7 @@ DEPENDENCIES = [
     ("Galacticraft", "Galacticraft-", "Galacticraft-"),
 ]
 REMOVE = (
-    "GalacticraftCore-", "Galacticraft-Planets-", "MicdoodleCore-",
+    "Baubles-", "GalacticraftCore-", "Galacticraft-Planets-", "MicdoodleCore-",
 )
 
 
@@ -85,7 +85,7 @@ def main():
     for prefix in REMOVE:
         for old in LIBS.glob(prefix + "*.jar"):
             old.unlink()
-            print(f"Removed obsolete split Galacticraft artifact: {old.name}")
+            print(f"Removed superseded dependency artifact: {old.name}")
 
     # Keep the standalone API jar aligned with the Galacticraft release, if supplied.
     full_repo, repo = latest_release("Galacticraft")
