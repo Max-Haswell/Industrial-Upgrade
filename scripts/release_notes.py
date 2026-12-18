@@ -43,6 +43,8 @@ def main():
     else:
         entries = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", f"{base}..{target}")
         translations = {
+            "Make release notes describe actual changes": "Исправлен генератор заметок релиза: для изменений без перевода больше не подставляется одинаковое общее описание.",
+            "Guard block icon lookups against invalid metadata": "Добавлена проверка индексов метаданных и иконок у блоков машин, трансформаторов и зарядных площадок; при некорректном индексе возвращается резервная текстура.",
             "Initialize metadata zero icon for base machine block": "Исправлена инициализация иконки блока базовых машин для metadata 0: вместо пустой иконки используется зарегистрированная текстура.",
             "Authenticate latest dependency release checks": "Обновление зависимостей Draconic Evolution и CodeChickenCore теперь использует токен GitHub Actions, чтобы избежать ограничений анонимного API.",
             "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
