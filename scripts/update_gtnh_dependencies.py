@@ -31,7 +31,7 @@ DEPENDENCIES = [
     ("Galacticraft", "Galacticraft-", "Galacticraft-"),
 ]
 REMOVE = (
-    "Baubles-", "GalacticraftCore-", "Galacticraft-Planets-", "MicdoodleCore-",
+    "Baubles-", "Galacticraft-API-", "GalacticraftCore-", "Galacticraft-Planets-", "MicdoodleCore-",
 )
 
 
@@ -81,31 +81,11 @@ def main():
         finally:
             temp.unlink(missing_ok=True)
 
-    # Galacticraft's merged GTNH dev artifact replaces these split legacy jars.
+    # The merged Galacticraft dev artifact contains all classes from the standalone API jar.
     for prefix in REMOVE:
         for old in LIBS.glob(prefix + "*.jar"):
             old.unlink()
             print(f"Removed superseded dependency artifact: {old.name}")
-
-    # Keep the standalone API jar aligned with the Galacticraft release, if supplied.
-    full_repo, repo = latest_release("Galacticraft")
-    api = next((item for item in repo.get("assets", [])
-                if item["name"].startswith("Galacticraft-") and item["name"].endswith("-api.jar")), None)
-    if api:
-        fd, temp_name = tempfile.mkstemp(prefix=".gtnh-gc-api-", suffix=".jar", dir=LIBS)
-        os.close(fd)
-        temp = Path(temp_name)
-        try:
-            download_asset(full_repo, repo["tag_name"], api["name"], temp)
-            if not zipfile.is_zipfile(temp):
-                raise RuntimeError("Downloaded Galacticraft API is not a valid JAR")
-            for old in LIBS.glob("Galacticraft-API-*.jar"):
-                old.unlink()
-            target = LIBS / ("Galacticraft-API-" + api["name"].removeprefix("Galacticraft-").removesuffix("-api.jar") + "-api.jar")
-            os.replace(temp, target)
-            print(f"GTNewHorizons/Galacticraft API: {repo['tag_name']} -> {target.name}")
-        finally:
-            temp.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

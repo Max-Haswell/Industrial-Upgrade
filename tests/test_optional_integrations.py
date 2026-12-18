@@ -6,6 +6,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
+    def test_galacticraft_dev_jar_replaces_redundant_api_jar(self):
+        updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
+        self.assertIn('(\"Galacticraft\", \"Galacticraft-\", \"Galacticraft-\")', updater)
+        self.assertIn('"Galacticraft-API-"', updater)
+        self.assertNotIn('endswith("-api.jar")', updater)
+
     def test_baubles_dependency_tracks_active_gtnh_replacement(self):
         updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
         self.assertIn('(\"Baubles-Expanded\", \"BaublesExpanded-\", \"BaublesExpanded-\")', updater)
