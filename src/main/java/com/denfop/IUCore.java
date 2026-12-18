@@ -48,7 +48,7 @@ import java.util.List;
 
 
 @SuppressWarnings("unused")
-@Mod(modid = Constants.MOD_ID, name = Constants.MOD_NAME, version = Constants.MOD_VERSION, dependencies = Constants.DEPENDENCES, acceptedMinecraftVersions = Constants.ACCEPTED_MINECRAFT_VERSIONS, certificateFingerprint = "denfop-certificate")
+@Mod(modid = Constants.MOD_ID, name = Constants.MOD_NAME, version = Constants.MOD_VERSION, dependencies = Constants.DEPENDENCES, acceptedMinecraftVersions = Constants.ACCEPTED_MINECRAFT_VERSIONS)
 public class IUCore {
 
     public static final IUTab tabssp;

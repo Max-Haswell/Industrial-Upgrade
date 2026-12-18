@@ -6,6 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
+    def test_mod_does_not_claim_an_unconfigured_jar_signature(self):
+        source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
+        self.assertNotIn("certificateFingerprint", source)
+        self.assertNotIn("denfop-certificate", source)
+
     def test_galacticraft_dev_jar_replaces_redundant_api_jar(self):
         updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
         self.assertIn('(\"Galacticraft\", \"Galacticraft-\", \"Galacticraft-\")', updater)
