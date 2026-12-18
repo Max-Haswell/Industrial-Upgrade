@@ -50,7 +50,14 @@ public class ListRecipes implements IRecipes{
    }
    public void removeRecipe(String name, RecipeOutput output){
        List<BaseMachineRecipe> recipes = this.map_recipes.get(name);
-       recipes.removeIf(recipe -> recipe.getOutput().items.get(0).isItemEqual(output.items.get(0)));
+       if (recipes == null || output == null || output.items == null || output.items.isEmpty() || output.items.get(0) == null) {
+           return;
+       }
+       ItemStack target = output.items.get(0);
+       recipes.removeIf(recipe -> recipe != null && recipe.getOutput() != null
+               && recipe.getOutput().items != null && !recipe.getOutput().items.isEmpty()
+               && recipe.getOutput().items.get(0) != null
+               && recipe.getOutput().items.get(0).isItemEqual(target));
 
    }
 
@@ -62,8 +69,18 @@ public class ListRecipes implements IRecipes{
             final FluidTank tank
     ) {
         List<BaseMachineRecipe> recipes = this.map_recipes.get(name);
-        int size = this.map_recipe_managers.get(name).getSize();
-        for(BaseMachineRecipe baseMachineRecipe : recipes) {
+        IBaseRecipe manager = this.map_recipe_managers.get(name);
+        if (recipes == null || manager == null || list == null || list.size() != manager.getSize()
+                || list.contains(null) || tank == null) {
+            return null;
+        }
+        int size = manager.getSize();
+        for (BaseMachineRecipe baseMachineRecipe : recipes) {
+            if (baseMachineRecipe == null || baseMachineRecipe.input == null
+                    || baseMachineRecipe.input.getInputs() == null
+                    || baseMachineRecipe.input.getInputs().size() != size) {
+                continue;
+            }
             int[] col = new int[size];
             int[] col1 = new int[size];
             List<Integer> lst = new ArrayList<>();
@@ -73,14 +90,17 @@ public class ListRecipes implements IRecipes{
             List<Integer> lst1 = new ArrayList<>();
             if(tank.getFluid() == null)
                 return null;
-            if(!tank.getFluid().isFluidEqual(baseMachineRecipe.input.getFluid()))
-                return null;
-            if(tank.getFluidAmount() < 1000)
-                return null;
+            if (baseMachineRecipe.input.getFluid() == null
+                    || !tank.getFluid().isFluidEqual(baseMachineRecipe.input.getFluid()))
+                continue;
+            if (tank.getFluidAmount() < 1000)
+                continue;
 
             for (int j = 0; j < list.size(); j++) {
                 for (int i = 0; i < recipeInputList.size(); i++) {
-                    if (recipeInputList.get(i).matches(list.get(j)) && !lst1.contains(i)) {
+                    if (recipeInputList.get(i) != null && recipeInputList.get(i).getInputs() != null
+                            && !recipeInputList.get(i).getInputs().isEmpty()
+                            && recipeInputList.get(i).matches(list.get(j)) && !lst1.contains(i)) {
                         lst1.add(i);
 
                         col1[j] = i;
@@ -130,9 +150,21 @@ public class ListRecipes implements IRecipes{
     }
     public RecipeOutput getRecipeOutput(String name,boolean adjustInput, ItemStack... stacks){
         List<BaseMachineRecipe> recipes = this.map_recipes.get(name);
+        IBaseRecipe manager = this.map_recipe_managers.get(name);
+        if (recipes == null || manager == null || stacks == null || stacks.length != manager.getSize()) {
+            return null;
+        }
         List<ItemStack> stack1 = Arrays.asList(stacks);
-        int size = this.map_recipe_managers.get(name).getSize();
-        for(BaseMachineRecipe baseMachineRecipe : recipes) {
+        if (stack1.contains(null)) {
+            return null;
+        }
+        int size = manager.getSize();
+        for (BaseMachineRecipe baseMachineRecipe : recipes) {
+            if (baseMachineRecipe == null || baseMachineRecipe.input == null
+                    || baseMachineRecipe.input.getInputs() == null
+                    || baseMachineRecipe.input.getInputs().size() != size) {
+                continue;
+            }
             int[] col = new int[size];
             int[] col1 = new int[size];
             List<Integer> lst = new ArrayList<>();
@@ -142,7 +174,9 @@ public class ListRecipes implements IRecipes{
             List<Integer> lst1 = new ArrayList<>();
             for (int j = 0; j < stack1.size(); j++) {
                 for (int i = 0; i < recipeInputList.size(); i++) {
-                    if (recipeInputList.get(i).matches(stack1.get(j)) && !lst1.contains(i)) {
+                    if (recipeInputList.get(i) != null && recipeInputList.get(i).getInputs() != null
+                            && !recipeInputList.get(i).getInputs().isEmpty()
+                            && recipeInputList.get(i).matches(stack1.get(j)) && !lst1.contains(i)) {
                         lst1.add(i);
 
                         col1[j] = i;
@@ -175,8 +209,18 @@ public class ListRecipes implements IRecipes{
     @Override
     public RecipeOutput getRecipeOutput(final String name, final boolean adjustInput, final List<ItemStack> stacks) {
         List<BaseMachineRecipe> recipes = this.map_recipes.get(name);
-        int size = this.map_recipe_managers.get(name).getSize();
-        for(BaseMachineRecipe baseMachineRecipe : recipes) {
+        IBaseRecipe manager = this.map_recipe_managers.get(name);
+        if (recipes == null || manager == null || stacks == null || stacks.size() != manager.getSize()
+                || stacks.contains(null)) {
+            return null;
+        }
+        int size = manager.getSize();
+        for (BaseMachineRecipe baseMachineRecipe : recipes) {
+            if (baseMachineRecipe == null || baseMachineRecipe.input == null
+                    || baseMachineRecipe.input.getInputs() == null
+                    || baseMachineRecipe.input.getInputs().size() != size) {
+                continue;
+            }
             int[] col = new int[size];
             int[] col1 = new int[size];
             List<Integer> lst = new ArrayList<>();
@@ -186,7 +230,9 @@ public class ListRecipes implements IRecipes{
             List<Integer> lst1 = new ArrayList<>();
             for (int j = 0; j < stacks.size(); j++) {
                 for (int i = 0; i < recipeInputList.size(); i++) {
-                    if (recipeInputList.get(i).matches(stacks.get(j)) && !lst1.contains(i)) {
+                    if (recipeInputList.get(i) != null && recipeInputList.get(i).getInputs() != null
+                            && !recipeInputList.get(i).getInputs().isEmpty()
+                            && recipeInputList.get(i).matches(stacks.get(j)) && !lst1.contains(i)) {
                         lst1.add(i);
 
                         col1[j] = i;

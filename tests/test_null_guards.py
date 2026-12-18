@@ -47,6 +47,17 @@ class NullGuardRegressionTest(unittest.TestCase):
             source,
         )
 
+    def test_custom_recipe_lookup_validates_inputs_and_skips_unmatched_fluid_recipes(self):
+        source = (ROOT / "src/main/java/com/denfop/api/recipe/ListRecipes.java").read_text(encoding="utf-8")
+        self.assertGreaterEqual(source.count("list.size() != manager.getSize()"), 1)
+        self.assertIn("stacks.length != manager.getSize()", source)
+        self.assertIn("stacks.size() != manager.getSize()", source)
+        self.assertIn("list.contains(null)", source)
+        self.assertIn("baseMachineRecipe.input.getFluid() == null", source)
+        self.assertIn("|| !tank.getFluid().isFluidEqual", source)
+        self.assertIn("continue;", source[source.index("|| !tank.getFluid().isFluidEqual"):])
+        self.assertIn("if (recipes == null || output == null", source)
+
     def test_optional_thaumcraft_ore_entries_are_checked_before_indexing(self):
         source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
         helper = source[source.index("private static void addOreDictionaryFirstIfPresent"):source.index("@SubscribeEvent", source.index("private static void addOreDictionaryFirstIfPresent"))]
