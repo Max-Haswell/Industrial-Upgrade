@@ -58,6 +58,7 @@ def main():
             "Version GTNH dependency filename and remove sidecar": "Версия GTNH-релиза указана в имени JAR",
             "Match upstream Draconic Evolution jar naming": "Имя JAR Draconic Evolution приведено к формату upstream",
             "Update GTNH CodeChickenCore and remove separate CodeChickenLib": "Обновлена CodeChickenCore GTNH; удалена отдельная зависимость CodeChickenLib",
+            "Translate v10 release change descriptions into Russian": "Описания изменений в заметках релиза переведены на русский язык",
         }
     rows = []
     for line in entries.splitlines():
