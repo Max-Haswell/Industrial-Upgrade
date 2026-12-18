@@ -264,9 +264,9 @@ public class ChaosSword extends ItemSword
     }
 
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
-        if (!world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
+        if (!world.isRemote && cpw.mods.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             ToolBase.handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
-        } else if (world.isRemote && net.minecraftforge.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
+        } else if (world.isRemote && cpw.mods.fml.common.FMLCommonHandler.instance().getMinecraftServerInstance() == null) {
             ToolBase.handleModeChange(stack, player, InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown());
             DraconicEvolution.network.sendToServer(
                     new ToolModePacket(InfoHelper.isShiftKeyDown(), InfoHelper.isCtrlKeyDown()));
