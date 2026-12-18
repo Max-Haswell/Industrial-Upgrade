@@ -19,6 +19,7 @@ class OptionalIntegrationTest(unittest.TestCase):
         build = (ROOT / "build.gradle").read_text(encoding="utf-8")
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("https://api.github.com/repos/{REPO}/releases/latest", updater)
+        self.assertIn('endswith("-dev.jar")', updater)
         self.assertIn("compileJava.dependsOn updateGtnhDraconicEvolution", build)
         self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
         self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)

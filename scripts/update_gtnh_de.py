@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve and install the latest GTNH Draconic Evolution API release artifact."""
+"""Resolve and install the latest GTNH Draconic Evolution dev release artifact."""
 import json
 import os
 import sys
@@ -26,7 +26,7 @@ def request(url):
 def main():
     release = json.loads(request(API))
     asset = next((a for a in release.get("assets", [])
-                  if a["name"].endswith("-api.jar")), None)
+                  if a["name"].endswith("-dev.jar")), None)
     if asset is None:
         raise RuntimeError(f"No *-api.jar asset found in {release.get('tag_name')} release")
 
@@ -40,8 +40,15 @@ def main():
         if not zipfile.is_zipfile(temp):
             raise RuntimeError("Downloaded GTNH DE artifact is not a valid JAR/ZIP")
         with zipfile.ZipFile(temp) as jar:
-            if not any(n.endswith("/IUpgradableItem.class") for n in jar.namelist()):
-                raise RuntimeError("Downloaded GTNH DE artifact does not contain IUpgradableItem API")
+            entries = set(jar.namelist())
+            required = (
+                "com/brandon3055/draconicevolution/common/utils/IUpgradableItem.class",
+                "com/brandon3055/draconicevolution/common/utils/InfoHelper.class",
+                "com/brandon3055/draconicevolution/common/items/tools/baseclasses/ToolBase.class",
+            )
+            missing = [entry for entry in required if entry not in entries]
+            if missing:
+                raise RuntimeError("GTNH DE dev artifact is missing compile classes: " + ", ".join(missing))
         os.replace(temp, TARGET)
         print(f"Installed Draconic Evolution {release['tag_name']} ({asset['name']}) -> {TARGET}")
     finally:
@@ -52,5 +59,8 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, urllib.error.URLError, json.JSONDecodeError, RuntimeError) as exc:
-        print(f"GTNH Draconic Evolution update failed: {exc}", file=sys.stderr)
+        message = f"GTNH Draconic Evolution update failed: {exc}"
+        print(message, file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error::{message}", file=sys.stderr)
         raise SystemExit(1)
