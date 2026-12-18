@@ -45,6 +45,7 @@ def main():
         translations = {
             "Make release notes describe actual changes": "Исправлен генератор заметок релиза: для изменений без перевода больше не подставляется одинаковое общее описание.",
             "Handle missing block icons across all metadata blocks": "Защищено получение текстур блоков руд, слитков, жидкостей, солнечных панелей и интеграций: неверный индекс или неготовая иконка заменяются резервной текстурой.",
+            "Guard crafted program output before item access": "Исправлена проверка результата события крафта: сначала проверяется, что предмет результата существует, затем читается его тип.",
             "Guard block icon lookups against invalid metadata": "Добавлена проверка индексов метаданных и иконок у блоков машин, трансформаторов и зарядных площадок; при некорректном индексе возвращается резервная текстура.",
             "Initialize metadata zero icon for base machine block": "Исправлена инициализация иконки блока базовых машин для metadata 0: вместо пустой иконки используется зарегистрированная текстура.",
             "Authenticate latest dependency release checks": "Обновление зависимостей Draconic Evolution и CodeChickenCore теперь использует токен GitHub Actions, чтобы избежать ограничений анонимного API.",

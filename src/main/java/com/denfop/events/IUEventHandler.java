@@ -380,7 +380,7 @@ public class IUEventHandler {
 
     @SubscribeEvent
     public void setprogram(PlayerEvent.ItemCraftedEvent event) {
-        if (event.crafting.getItem().equals(IUItem.lathingprogram) && event.crafting != null) {
+        if (event.crafting != null && event.crafting.getItem() == IUItem.lathingprogram) {
             ItemStack stack = event.crafting;
             for (int i = 0; i < event.craftMatrix.getSizeInventory(); i++) {
                 if (event.craftMatrix.getStackInSlot(i) != null && event.craftMatrix.getStackInSlot(i).getItemDamage() == 344865) {
