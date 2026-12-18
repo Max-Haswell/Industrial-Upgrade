@@ -22,11 +22,10 @@ jobs:
         with:
           distribution: zulu
           java-version: '8'
-      - name: Update GTNH dependencies before building
+      - name: Refresh Draconic Evolution and CodeChickenCore before building
         run: |
           python3 scripts/update_gtnh_de.py
           python3 scripts/update_gtnh_ccc.py
-          python3 scripts/update_gtnh_dependencies.py
       - name: Validate project and tests
         run: |
           python3 scripts/validate_project.py

@@ -51,11 +51,10 @@ jobs:
           sed -i -E "s/^Version:[0-9]+/Version:$version/" version.txt
           grep -E '^version = ' build.gradle
 
-      - name: Update GTNH dependencies before building
+      - name: Refresh Draconic Evolution and CodeChickenCore before building
         run: |
           python3 scripts/update_gtnh_de.py
           python3 scripts/update_gtnh_ccc.py
-          python3 scripts/update_gtnh_dependencies.py
 
       - name: Validate repository metadata and translations
         run: python3 scripts/validate_project.py
