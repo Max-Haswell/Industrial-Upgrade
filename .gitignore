@@ -2,8 +2,6 @@
 .gradle/
 build/
 out/
-libs/*-generated.jar
-libs/Draconic-Evolution-GTNH-generated.jar
 
 # Minecraft development/runtime data
 eclipse/

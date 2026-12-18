@@ -1,0 +1,40 @@
+name: Update GTNH Draconic Evolution dependency
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+      - name: Download latest GTNH Draconic Evolution dev artifact
+        run: python3 scripts/update_gtnh_de.py
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '5.6.4'
+      - name: Build against the downloaded dependency
+        run: gradle build --no-daemon -x test --stacktrace
+      - name: Commit updated dependency binary when upstream changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add libs/Draconic-Evolution-GTNH-dev.jar libs/Draconic-Evolution-GTNH.version
+          if git diff --cached --quiet; then
+            echo 'GTNH Draconic Evolution binary is already current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update GTNH Draconic Evolution dependency"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

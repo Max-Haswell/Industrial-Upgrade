@@ -20,7 +20,11 @@ class OptionalIntegrationTest(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("https://api.github.com/repos/{REPO}/releases/latest", updater)
         self.assertIn('endswith("-dev.jar")', updater)
+        self.assertIn("Draconic-Evolution-GTNH-dev.jar", updater)
         self.assertIn("compileJava.dependsOn updateGtnhDraconicEvolution", build)
+        update_workflow = (ROOT / ".github/workflows/update-gtnh-de.yml").read_text(encoding="utf-8")
+        self.assertIn("git push origin", update_workflow)
+        self.assertIn("gradle build", update_workflow)
         self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
         self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)
 

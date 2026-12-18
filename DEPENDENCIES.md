@@ -2,7 +2,7 @@
 
 Большинство зависимостей разработки находятся в `libs/` и подключаются из локальных JAR-файлов. Файл `libs/SHA256SUMS` фиксирует их контрольные суммы, чтобы CI мог обнаружить случайную подмену или повреждение.
 
-**Draconic Evolution GTNH не хранится статическим JAR в Git.** Скрипт `scripts/update_gtnh_de.py` запрашивает последний GitHub Release `GTNewHorizons/Draconic-Evolution`, скачивает `*-dev.jar` в `libs/Draconic-Evolution-GTNH-generated.jar` и проверяет наличие используемых IU классов. Этот файл игнорируется Git; он создаётся заново перед компиляцией и перед release-сборкой. Так обновлённая upstream-зависимость не остаётся скрыто закреплённой на старом бинарнике в репозитории.
+**Draconic Evolution GTNH** хранится в `libs/Draconic-Evolution-GTNH-dev.jar` вместе с версией в `libs/Draconic-Evolution-GTNH.version`. Скрипт `scripts/update_gtnh_de.py` перед компиляцией и release-сборкой проверяет последний GitHub Release `GTNewHorizons/Draconic-Evolution`, скачивает `*-dev.jar` и обновляет эти файлы. Workflow `Update GTNH Draconic Evolution dependency` позволяет синхронизировать новую upstream-версию в Git; сам build/release всегда выполняет проверку и использует актуально скачанный dev JAR.
 
 Сверка:
 

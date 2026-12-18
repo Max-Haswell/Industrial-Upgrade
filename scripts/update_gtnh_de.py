@@ -11,7 +11,9 @@ from pathlib import Path
 
 REPO = "GTNewHorizons/Draconic-Evolution"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
-TARGET = Path(__file__).resolve().parents[1] / "libs" / "Draconic-Evolution-GTNH-generated.jar"
+LIBS = Path(__file__).resolve().parents[1] / "libs"
+TARGET = LIBS / "Draconic-Evolution-GTNH-dev.jar"
+VERSION_FILE = LIBS / "Draconic-Evolution-GTNH.version"
 
 
 def request(url):
@@ -28,7 +30,7 @@ def main():
     asset = next((a for a in release.get("assets", [])
                   if a["name"].endswith("-dev.jar")), None)
     if asset is None:
-        raise RuntimeError(f"No *-api.jar asset found in {release.get('tag_name')} release")
+        raise RuntimeError(f"No *-dev.jar asset found in {release.get('tag_name')} release")
 
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=".de-gtnh-", suffix=".jar", dir=TARGET.parent)
@@ -50,6 +52,7 @@ def main():
             if missing:
                 raise RuntimeError("GTNH DE dev artifact is missing compile classes: " + ", ".join(missing))
         os.replace(temp, TARGET)
+        VERSION_FILE.write_text(release["tag_name"] + "\n", encoding="utf-8")
         print(f"Installed Draconic Evolution {release['tag_name']} ({asset['name']}) -> {TARGET}")
     finally:
         temp.unlink(missing_ok=True)
