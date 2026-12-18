@@ -22,9 +22,10 @@ class OptionalIntegrationTest(unittest.TestCase):
         self.assertIn('endswith("-dev.jar")', updater)
         self.assertIn("Draconic-Evolution-GTNH-dev.jar", updater)
         self.assertIn("compileJava.dependsOn updateGtnhDraconicEvolution", build)
-        update_workflow = (ROOT / ".github/workflows/update-gtnh-de.yml").read_text(encoding="utf-8")
+        update_workflow = (ROOT / ".github/workflows/validate-gtnh.yml").read_text(encoding="utf-8")
         self.assertIn("git push origin", update_workflow)
         self.assertIn("gradle build", update_workflow)
+        self.assertIn("Commit the verified current GTNH dependency", update_workflow)
         self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
         self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)
 
