@@ -99,8 +99,8 @@ public class BlockCable extends Block {
         int facing = getFacing();
         int index = getTextureIndex(meta);
         int subIndex = getTextureSubIndex(facing, side);
-        if (index >= this.textures.length)
-            return null;
+        if (index < 0 || index >= this.textures.length)
+            index = 0;
         try {
             return this.textures[index][subIndex];
         } catch (Exception e) {

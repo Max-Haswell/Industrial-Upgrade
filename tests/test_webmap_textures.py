@@ -7,6 +7,13 @@ TEXTURES = Path(__file__).resolve().parents[1] / "src/main/resources/assets/indu
 
 
 class WebMapTextureTest(unittest.TestCase):
+    def test_mineral_ore_textures_exist_as_valid_pngs(self):
+        for name in ("caravky_ore.png", "electrium_ore.png", "invar_ore.png"):
+            texture = TEXTURES / name
+            self.assertTrue(texture.is_file(), f"Web-map texture missing: {name}")
+            with texture.open("rb") as stream:
+                self.assertEqual(stream.read(8), b"\x89PNG\r\n\x1a\n")
+
     def test_split_atlas_cells_are_materialized_as_resources(self):
         atlas_count = 0
         for atlas in TEXTURES.glob("*.png"):
