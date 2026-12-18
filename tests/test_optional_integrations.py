@@ -30,6 +30,13 @@ class OptionalIntegrationTest(unittest.TestCase):
         self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
         self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)
 
+    def test_draconic_bow_client_display_code_is_side_isolated(self):
+        bow = (ROOT / "src/main/java/com/denfop/integration/de/ChaosBow.java").read_text(encoding="utf-8")
+        common_method = bow.split("public List<String> getDisplayData(ItemStack stack)", 1)[1].split("@SideOnly(Side.CLIENT)", 1)[0]
+        self.assertIn("getEffectiveSide().isClient()", common_method)
+        self.assertNotIn("net.minecraft.client.Minecraft", common_method)
+        self.assertIn("@SideOnly(Side.CLIENT)\n    private List<String> getClientDisplayData", bow)
+
     def test_gtnh_codechicken_core_replaces_separate_codechickenlib(self):
         updater = (ROOT / "scripts/update_gtnh_ccc.py").read_text(encoding="utf-8")
         build = (ROOT / "build.gradle").read_text(encoding="utf-8")

@@ -15,6 +15,7 @@ import com.brandon3055.draconicevolution.common.utils.IUpgradableItem;
 import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
 import com.denfop.Constants;
 import com.denfop.IUCore;
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -292,10 +293,17 @@ public class ChaosBow extends ItemBow
     }
 
     public List<String> getDisplayData(ItemStack stack) {
+        if (!FMLCommonHandler.instance().getEffectiveSide().isClient()) {
+            return new ArrayList<>();
+        }
+        return getClientDisplayData(stack);
+    }
+
+    @SideOnly(Side.CLIENT)
+    private List<String> getClientDisplayData(ItemStack stack) {
         List<String> list = new ArrayList<>();
-        if (net.minecraft.client.Minecraft.getMinecraft().thePlayer != null && net.minecraft.client.Minecraft.getMinecraft().thePlayer.getItemInUse() != null
-                && net.minecraft.client.Minecraft.getMinecraft().thePlayer.getItemInUseDuration() > 2) {
-            EntityPlayer player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;
+        EntityPlayer player = net.minecraft.client.Minecraft.getMinecraft().thePlayer;
+        if (player != null && player.getItemInUse() != null && player.getItemInUseDuration() > 2) {
             BowHandler.BowProperties properties = new BowHandler.BowProperties(stack, player);
             int power = (int) Math.min((float) player.getItemInUseDuration() / (float) properties.getDrawTicks() * 100.0F, 100.0F);
             list.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.power.txt") + ": " + InfoHelper.HITC()
@@ -312,9 +320,8 @@ public class ChaosBow extends ItemBow
             list.add(InfoHelper.ITC() + StatCollector.translateToLocal("info.de.charge.txt") + ": " + InfoHelper.HITC()
                     + DECompat.formatNumber(getEnergyStored(stack)) + " / "
                     + DECompat.formatNumber(getMaxEnergyStored(stack)));
-            if (net.minecraft.client.Minecraft.getMinecraft().thePlayer != null) {
-                BowHandler.BowProperties properties = new BowHandler.BowProperties(stack,
-                        net.minecraft.client.Minecraft.getMinecraft().thePlayer);
+            if (player != null) {
+                BowHandler.BowProperties properties = new BowHandler.BowProperties(stack, player);
                 list.add(InfoHelper.ITC() + StatCollector.translateToLocal("gui.de.rfPerShot.txt") + ": "
                         + InfoHelper.HITC() + DECompat.addCommas(properties.calculateEnergyCost()));
                 if (!properties.canFire() && properties.cantFireMessage != null)
