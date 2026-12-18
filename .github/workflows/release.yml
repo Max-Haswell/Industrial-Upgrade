@@ -78,8 +78,8 @@ jobs:
         shell: bash
         run: |
           if [[ -f gradle-build.log ]]; then
-            grep -E -A 12 -B 3 'What went wrong:|Could not resolve|Could not find|failed to|FAILURE:|error:|Exception|No such method' gradle-build.log | head -n 120 | sed 's/^/::error::/' || true
-            tail -n 8 gradle-build.log | sed 's/^/::error::/'
+            grep -n -E 'error:|cannot find symbol|does not override|incompatible types|cannot be applied|package .* does not exist|What went wrong:|Could not resolve|Could not find|FAILURE:|Exception|No such method' gradle-build.log | head -n 120 | sed 's/^/::error::/' || true
+            tail -n 20 gradle-build.log | sed 's/^/::error::/'
           fi
 
       - name: Upload build log for diagnosis

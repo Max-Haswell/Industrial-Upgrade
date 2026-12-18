@@ -57,6 +57,8 @@ jobs:
         shell: bash
         run: |
           if [[ -f gradle-build.log ]]; then
-            echo 'Last 100 lines of Gradle output:'
-            tail -n 100 gradle-build.log | sed 's/^/::error::/' || true
+            echo 'Compiler diagnostics:'
+            grep -n -E 'error:|cannot find symbol|does not override|incompatible types|cannot be applied|package .* does not exist' gradle-build.log | head -n 120 | sed 's/^/::error::/' || true
+            echo 'Last 50 lines of Gradle output:'
+            tail -n 50 gradle-build.log | sed 's/^/::error::/' || true
           fi
