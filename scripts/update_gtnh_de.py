@@ -30,7 +30,7 @@ def main():
     if asset is None:
         raise RuntimeError(f"No *-dev.jar asset found in {release.get('tag_name')} release")
 
-    target = LIBS / f"Draconic-Evolution-GTNH-{release['tag_name']}-dev.jar"
+    target = LIBS / f"Draconic-Evolution-{release['tag_name']}-dev.jar"
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=".de-gtnh-", suffix=".jar", dir=target.parent)
     os.close(fd)
@@ -50,7 +50,7 @@ def main():
             missing = [entry for entry in required if entry not in entries]
             if missing:
                 raise RuntimeError("GTNH DE dev artifact is missing compile classes: " + ", ".join(missing))
-        for previous in LIBS.glob("Draconic-Evolution-GTNH-*-dev.jar"):
+        for previous in LIBS.glob("Draconic-Evolution-*-GTNH-dev.jar"):
             if previous != target:
                 previous.unlink()
         os.replace(temp, target)
