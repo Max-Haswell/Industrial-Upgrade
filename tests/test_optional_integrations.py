@@ -6,6 +6,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
+    def test_emt_solar_integration_uses_current_gtnh_array_api(self):
+        source = (ROOT / "src/main/java/com/denfop/integration/emc/EMTIntegration.java").read_text()
+        self.assertIn("EMTBlocks.solars", source)
+        self.assertNotIn("EMTBlocks.emtSolars", source)
+
     def test_draconic_integration_checks_gtnh_api_before_registration(self):
         config = (ROOT / "src/main/java/com/denfop/Config.java").read_text(encoding="utf-8")
         common_proxy = (ROOT / "src/main/java/com/denfop/proxy/CommonProxy.java").read_text(encoding="utf-8")

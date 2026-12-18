@@ -8,7 +8,8 @@ public class EMTIntegration {
     public static Block panel1;
 
     public static void init() {
-        panel = EMTBlocks.emtSolars;
-        panel1 = EMTBlocks.emtSolars2;
+        Block[] solarBlocks = EMTBlocks.solars;
+        panel = solarBlocks != null && solarBlocks.length > 0 ? solarBlocks[0] : null;
+        panel1 = solarBlocks != null && solarBlocks.length > 1 ? solarBlocks[1] : null;
     }
 }
