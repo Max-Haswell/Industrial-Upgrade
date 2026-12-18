@@ -223,6 +223,7 @@ public class BlockMoreMachine2 extends BlockContainer {
                             item.setEntityItemStack(stack);
                             item.setPosition(entityPlayer.posX, entityPlayer.posY - 1, entityPlayer.posZ);
                             item.delayBeforeCanPickup = 10;
+                            world.spawnEntityInWorld(item);
                             world.func_147479_m((int) (entityPlayer.posX), (int) entityPlayer.posY - 1, (int) (entityPlayer.posZ));
                         }
 
