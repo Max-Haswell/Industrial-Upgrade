@@ -11,6 +11,11 @@ PACKAGER = ROOT / "scripts/package_release.py"
 
 
 class ReleasePackagingTest(unittest.TestCase):
+    def test_release_notes_localize_untranslated_english_subjects(self):
+        generator = (Path(__file__).resolve().parents[1] / "scripts/release_notes.py").read_text(encoding="utf-8")
+        self.assertIn("Remove nonexistent mod signing fingerprint", generator)
+        self.assertIn("Обновления и исправления проекта (подробности — в коммите)", generator)
+
     def test_client_stays_independent_and_server_requires_eventhelper(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)

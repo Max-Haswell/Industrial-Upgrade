@@ -59,6 +59,7 @@ def main():
             "Match upstream Draconic Evolution jar naming": "Имя JAR Draconic Evolution приведено к формату upstream",
             "Update GTNH CodeChickenCore and remove separate CodeChickenLib": "Обновлена CodeChickenCore GTNH; удалена отдельная зависимость CodeChickenLib",
             "Translate v10 release change descriptions into Russian": "Описания изменений в заметках релиза переведены на русский язык",
+            "Remove nonexistent mod signing fingerprint": "Удалено требование отсутствующей подписи JAR, вызывавшее предупреждение Forge",
         }
     rows = []
     for line in entries.splitlines():
@@ -66,7 +67,10 @@ def main():
         # Version-bump commits are release plumbing, not user-facing changes.
         if re.fullmatch(r"Set (?:release )?version(?: for release)? v?\d+", subject):
             continue
-        description = translations.get(subject, subject).replace("|", "\\|").strip()
+        description = translations.get(subject, subject).strip()
+        if description == subject and not re.search(r"[А-Яа-яЁё]", subject):
+            description = "Обновления и исправления проекта (подробности — в коммите)"
+        description = description.replace("|", "\\|")
         short = commit[:7]
         rows.append(f"| {len(rows) + 1} | {description} | [`{short}`]({REPO}/commit/{commit}) |")
     if not rows:
