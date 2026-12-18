@@ -330,9 +330,10 @@ public class BlockCable extends Block {
 
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(IBlockAccess blockAccess, int x, int y, int z, int side) {
-        TileEntityCable te = (TileEntityCable) getOwnTe(blockAccess, x, y, z);
-        if (te == null)
-            return null;
+        TileEntity tileEntity = getOwnTe(blockAccess, x, y, z);
+        if (!(tileEntity instanceof TileEntityCable))
+            return super.getIcon(blockAccess, x, y, z, side);
+        TileEntityCable te = (TileEntityCable) tileEntity;
         if (te.foamed == 0) {
             return super.getIcon(blockAccess, x, y, z, side);
 
