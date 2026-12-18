@@ -140,6 +140,10 @@ public class GeneratorRecipeItemManager implements IGeneratorRecipeItemmanager {
     }
 
     private boolean addRecipe(IRecipeInput input, RecipeOutput output, boolean overwrite) {
+        if (output == null || output.items == null) {
+            this.displayError("The recipe output is null or has no item list");
+            return false;
+        }
         if (input == null) {
             this.displayError("The recipe input is null");
             return false;

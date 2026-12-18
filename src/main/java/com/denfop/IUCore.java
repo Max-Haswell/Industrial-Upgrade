@@ -123,6 +123,13 @@ public class IUCore {
 
     }
 
+    private static void addOreDictionaryFirstIfPresent(List<ItemStack> target, String oreName) {
+        List<ItemStack> entries = OreDictionary.getOres(oreName);
+        if (entries != null && !entries.isEmpty() && !target.contains(entries.get(0))) {
+            target.add(entries.get(0));
+        }
+    }
+
     @SubscribeEvent
     public void getore(OreDictionary.OreRegisterEvent event) {
         String oreClass = event.Name;
@@ -143,17 +150,14 @@ public class IUCore {
 
         }
         if (Loader.isModLoaded("Thaumcraft")) {
-            if (!get_ore.contains(OreDictionary.getOres("oreCinnabar").get(0))) {
-                get_ore.add(OreDictionary.getOres("oreInfusedAir").get(0));
-                get_ore.add(OreDictionary.getOres("oreInfusedEarth").get(0));
-                get_ore.add(OreDictionary.getOres("oreInfusedEntropy").get(0));
-                get_ore.add(OreDictionary.getOres("oreInfusedFire").get(0));
-                get_ore.add(OreDictionary.getOres("oreInfusedOrder").get(0));
-                get_ore.add(OreDictionary.getOres("oreInfusedWater").get(0));
-                get_ore.add(OreDictionary.getOres("oreAmber").get(0));
-                get_ore.add(OreDictionary.getOres("oreCinnabar").get(0));
-            }
-
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedAir");
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedEarth");
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedEntropy");
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedFire");
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedOrder");
+            addOreDictionaryFirstIfPresent(get_ore, "oreInfusedWater");
+            addOreDictionaryFirstIfPresent(get_ore, "oreAmber");
+            addOreDictionaryFirstIfPresent(get_ore, "oreCinnabar");
         }
         if (oreClass.startsWith("ingot")) {
             String temp = oreClass.substring(5);
@@ -188,16 +192,14 @@ public class IUCore {
             }
         }
         if (Loader.isModLoaded("Thaumcraft")) {
-            if (!get_ingot.contains(OreDictionary.getOres("clusterCinnabar").get(0))) {
-                get_ingot.add(OreDictionary.getOres("shardAir").get(0));
-                get_ingot.add(OreDictionary.getOres("shardEarth").get(0));
-                get_ingot.add(OreDictionary.getOres("shardEntropy").get(0));
-                get_ingot.add(OreDictionary.getOres("shardFire").get(0));
-                get_ingot.add(OreDictionary.getOres("shardOrder").get(0));
-                get_ingot.add(OreDictionary.getOres("shardWater").get(0));
-                get_ingot.add(OreDictionary.getOres("gemAmber").get(0));
-                get_ingot.add(OreDictionary.getOres("clusterCinnabar").get(0));
-            }
+            addOreDictionaryFirstIfPresent(get_ingot, "shardAir");
+            addOreDictionaryFirstIfPresent(get_ingot, "shardEarth");
+            addOreDictionaryFirstIfPresent(get_ingot, "shardEntropy");
+            addOreDictionaryFirstIfPresent(get_ingot, "shardFire");
+            addOreDictionaryFirstIfPresent(get_ingot, "shardOrder");
+            addOreDictionaryFirstIfPresent(get_ingot, "shardWater");
+            addOreDictionaryFirstIfPresent(get_ingot, "gemAmber");
+            addOreDictionaryFirstIfPresent(get_ingot, "clusterCinnabar");
         }
         if (oreClass.startsWith("shard")) {
             String temp = oreClass.substring(5);
@@ -235,16 +237,14 @@ public class IUCore {
         }
         if (oreClass.startsWith("ore"))
             if (Loader.isModLoaded("Thaumcraft")) {
-                if (!list.contains(OreDictionary.getOres("clusterCinnabar").get(0))) {
-                    list.add(OreDictionary.getOres("shardAir").get(0));
-                    list.add(OreDictionary.getOres("shardEarth").get(0));
-                    list.add(OreDictionary.getOres("shardEntropy").get(0));
-                    list.add(OreDictionary.getOres("shardFire").get(0));
-                    list.add(OreDictionary.getOres("shardOrder").get(0));
-                    list.add(OreDictionary.getOres("shardWater").get(0));
-                    list.add(OreDictionary.getOres("gemAmber").get(0));
-                    list.add(OreDictionary.getOres("clusterCinnabar").get(0));
-                }
+                addOreDictionaryFirstIfPresent(list, "shardAir");
+                addOreDictionaryFirstIfPresent(list, "shardEarth");
+                addOreDictionaryFirstIfPresent(list, "shardEntropy");
+                addOreDictionaryFirstIfPresent(list, "shardFire");
+                addOreDictionaryFirstIfPresent(list, "shardOrder");
+                addOreDictionaryFirstIfPresent(list, "shardWater");
+                addOreDictionaryFirstIfPresent(list, "gemAmber");
+                addOreDictionaryFirstIfPresent(list, "clusterCinnabar");
             }
         if (oreClass.startsWith("gem")) {
             String temp = oreClass.substring(3);

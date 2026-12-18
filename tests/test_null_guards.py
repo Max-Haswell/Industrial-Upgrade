@@ -47,6 +47,22 @@ class NullGuardRegressionTest(unittest.TestCase):
             source,
         )
 
+    def test_optional_thaumcraft_ore_entries_are_checked_before_indexing(self):
+        source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
+        helper = source[source.index("private static void addOreDictionaryFirstIfPresent"):source.index("@SubscribeEvent", source.index("private static void addOreDictionaryFirstIfPresent"))]
+        self.assertIn("entries != null && !entries.isEmpty()", helper)
+        self.assertIn("target.add(entries.get(0))", helper)
+        self.assertNotIn('OreDictionary.getOres("oreCinnabar").get(0)', source)
+        self.assertNotIn('OreDictionary.getOres("clusterCinnabar").get(0)', source)
+
+    def test_recipe_managers_reject_null_outputs_before_accessing_output_items(self):
+        for filename in ("BasicMachineRecipeManager.java", "GeneratorRecipeItemManager.java"):
+            source = (ROOT / "src/main/java/com/denfop/recipemanager" / filename).read_text(encoding="utf-8")
+            guard = source.index("if (output == null || output.items == null)")
+            item_access = source.index("output.items.listIterator()", guard)
+            self.assertLess(guard, item_access)
+            self.assertIn("return false;", source[guard:item_access])
+
     def test_multimachine_and_farmer_recipe_size_searches_are_bounded(self):
         paths = (
             ROOT / "src/main/java/com/denfop/tiles/base/TileEntityMultiMachine.java",
