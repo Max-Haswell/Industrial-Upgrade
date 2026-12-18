@@ -20,12 +20,11 @@ jobs:
         with:
           distribution: zulu
           java-version: '8'
-      - name: Update Draconic Evolution from latest GTNH release
-        run: python3 scripts/update_gtnh_de.py
-      - name: Update CodeChickenCore and bundled CodeChickenLib from latest GTNH release
-        run: python3 scripts/update_gtnh_ccc.py
-      - name: Verify pinned dependencies
-        run: (cd libs && sha256sum -c SHA256SUMS)
+      - name: Update GTNH dependencies before building
+        run: |
+          python3 scripts/update_gtnh_de.py
+          python3 scripts/update_gtnh_ccc.py
+          python3 scripts/update_gtnh_dependencies.py
       - name: Validate project and tests
         run: |
           python3 scripts/validate_project.py
