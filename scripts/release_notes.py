@@ -43,6 +43,8 @@ def main():
     else:
         entries = git("log", "--reverse", "--no-merges", "--format=%H%x09%s", f"{base}..{target}")
         translations = {
+            "Initialize metadata zero icon for base machine block": "Исправлена инициализация иконки блока базовых машин для metadata 0: вместо пустой иконки используется зарегистрированная текстура.",
+            "Authenticate latest dependency release checks": "Обновление зависимостей Draconic Evolution и CodeChickenCore теперь использует токен GitHub Actions, чтобы избежать ограничений анонимного API.",
             "Add unpacked sources from src.zip (src/main/java + src/main/resources)": "Добавлены исходники и ресурсы Industrial Upgrade из src.zip",
             "Set up v1 releases and automated publishing": "Подготовлена первая версия v1 и автоматическая публикация релизов",
             "Switch Draconic Evolution integration to GTNH API": "Обновлена интеграция с Draconic Evolution GTNH",
@@ -69,7 +71,9 @@ def main():
             continue
         description = translations.get(subject, subject).strip()
         if description == subject and not re.search(r"[А-Яа-яЁё]", subject):
-            description = "Обновления и исправления проекта (подробности — в коммите)"
+            # Keep the actual commit subject visible rather than replacing unrelated
+            # changes with the same uninformative placeholder.
+            description = f"Изменение: {subject}"
         description = description.replace("|", "\\|")
         short = commit[:7]
         rows.append(f"| {len(rows) + 1} | {description} | [`{short}`]({REPO}/commit/{commit}) |")
