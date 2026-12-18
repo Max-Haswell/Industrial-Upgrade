@@ -7,11 +7,13 @@ TEXTURES = Path(__file__).resolve().parents[1] / "src/main/resources/assets/indu
 
 
 class WebMapTextureTest(unittest.TestCase):
-    def test_cable_block_uses_registered_icon_when_tile_entity_is_missing(self):
+    def test_cable_block_never_returns_a_null_icon(self):
         source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block/cable/BlockCable.java").read_text()
-        self.assertIn("if (!(tileEntity instanceof TileEntityCable))", source)
-        self.assertIn("return super.getIcon(blockAccess, x, y, z, side);", source)
+        icon_method = source.split("public IIcon getIcon(int side, int meta)", 1)[1].split("public String getUnlocalizedName", 1)[0]
+        self.assertIn("Blocks.iron_block.getIcon(0, 0)", icon_method)
+        self.assertNotIn("return null;", icon_method)
         contextual_icon_method = source.split("public IIcon getIcon(IBlockAccess", 1)[1].split("public MovingObjectPosition", 1)[0]
+        self.assertIn("if (!(tileEntity instanceof TileEntityCable))", contextual_icon_method)
         self.assertNotIn("return null;", contextual_icon_method)
 
     def test_mineral_ore_textures_exist_as_valid_pngs(self):

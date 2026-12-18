@@ -96,18 +96,21 @@ public class BlockCable extends Block {
 
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        int facing = getFacing();
-        int index = getTextureIndex(meta);
-        int subIndex = getTextureSubIndex(facing, side);
-        if (index < 0 || index >= this.textures.length)
-            index = 0;
-        try {
-            return this.textures[index][subIndex];
-        } catch (Exception e) {
-            IC2.platform.displayError(e, "Side: " + side + "\nBlock: " + this + "\nMeta: " + meta + "\nFacing: "
-                    + facing + "\nIndex: " + index + "\nSubIndex: " + subIndex);
-            return null;
+        IIcon[][] registeredTextures = this.textures;
+        if (registeredTextures != null && registeredTextures.length > 0) {
+            int safeSide = side >= 0 && side < 6 ? side : 0;
+            int subIndex = getTextureSubIndex(getFacing(), safeSide);
+            int index = getTextureIndex(meta);
+            if (index < 0 || index >= registeredTextures.length) index = 0;
+            if (registeredTextures[index] != null && subIndex < registeredTextures[index].length
+                    && registeredTextures[index][subIndex] != null)
+                return registeredTextures[index][subIndex];
+            if (registeredTextures[0] != null && subIndex < registeredTextures[0].length
+                    && registeredTextures[0][subIndex] != null)
+                return registeredTextures[0][subIndex];
         }
+        // The cable may be queried before its custom sprites have been stitched.
+        return net.minecraft.init.Blocks.iron_block.getIcon(0, 0);
     }
 
     public String getUnlocalizedName() {
@@ -338,15 +341,19 @@ public class BlockCable extends Block {
             return super.getIcon(blockAccess, x, y, z, side);
 
         }
-        if (te.foamed == 1)
-            return StackUtil.getBlock(IUItem.constructionFoam).getIcon(side, 0);
+        if (te.foamed == 1) {
+            IIcon foamIcon = StackUtil.getBlock(IUItem.constructionFoam).getIcon(side, 0);
+            return foamIcon != null ? foamIcon : getIcon(side, blockAccess.getBlockMetadata(x, y, z));
+        }
         Block referencedBlock = te.getReferencedBlock(side);
         if (referencedBlock != null)
             try {
-                return referencedBlock.getIcon(te.retextureRefSide[side], te.retextureRefMeta[side]);
+                IIcon referencedIcon = referencedBlock.getIcon(te.retextureRefSide[side], te.retextureRefMeta[side]);
+                if (referencedIcon != null) return referencedIcon;
             } catch (Exception ignored) {
             }
-        return StackUtil.getBlock(IUItem.constructionFoamWall).getIcon(side, te.foamColor);
+        IIcon foamWallIcon = StackUtil.getBlock(IUItem.constructionFoamWall).getIcon(side, te.foamColor);
+        return foamWallIcon != null ? foamWallIcon : getIcon(side, blockAccess.getBlockMetadata(x, y, z));
     }
 
     public MovingObjectPosition collisionRayTrace(World world, int x, int y, int z, Vec3 origin, Vec3 absDirection) {
