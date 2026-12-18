@@ -559,8 +559,13 @@ public class EnergyPickaxe extends ItemTool implements IElectricItem, IUpgradeWi
                                                 false
                                         );
                                         amount -= sentPacket;
-                                        amount /= (value * Math.round(10.0F * ConfigUtil.getFloat(MainConfig.get(), "balance" +
-                                                "/energy/generator/generator")));
+                                        int divisor = value * Math.round(10.0F * ConfigUtil.getFloat(MainConfig.get(), "balance" +
+                                                "/energy/generator/generator"));
+                                        if (divisor > 0) {
+                                            amount /= divisor;
+                                        } else {
+                                            amount = stack1.stackSize;
+                                        }
                                         stack1.stackSize = amount;
                                     }
                                 }
@@ -587,6 +592,7 @@ public class EnergyPickaxe extends ItemTool implements IElectricItem, IUpgradeWi
                                 EntityItem item = new EntityItem(world);
                                 item.setEntityItemStack(IUCore.get_ingot.get(world.rand.nextInt(IUCore.get_ingot.size())));
                                 item.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, 0.0F, 0.0F);
+                                world.spawnEntityInWorld(item);
                                 ((EntityPlayerMP) entity).playerNetServerHandler.sendPacket(new S18PacketEntityTeleport(item));
                                 item.delayBeforeCanPickup = 0;
                             }

@@ -10,6 +10,16 @@ class NullGuardRegressionTest(unittest.TestCase):
             source = (ROOT / f"src/main/java/com/denfop/block/mechanism/BlockMoreMachine{suffix}.java").read_text(encoding="utf-8")
             self.assertIn("world.spawnEntityInWorld(item);", source)
 
+    def test_tool_bonus_drops_are_spawned_on_the_server_and_generator_division_is_safe(self):
+        for filename in ("AdvancedMultiTool.java", "EnergyAxe.java", "EnergyDrill.java", "EnergyPickaxe.java", "EnergyShovel.java"):
+            source = (ROOT / "src/main/java/com/denfop/item/energy" / filename).read_text(encoding="utf-8")
+            generated_item = source.index("EntityItem item = new EntityItem(world);")
+            spawn = source.index("world.spawnEntityInWorld(item);", generated_item)
+            teleport = source.index("sendPacket(new S18PacketEntityTeleport(item))", spawn)
+            self.assertLess(spawn, teleport)
+            self.assertIn("if (divisor > 0)", source)
+            self.assertIn("amount = stack1.stackSize;", source)
+
     def test_crafting_event_checks_output_before_reading_its_item(self):
         source = (ROOT / "src/main/java/com/denfop/events/IUEventHandler.java").read_text(encoding="utf-8")
         self.assertIn(
