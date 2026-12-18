@@ -20,6 +20,13 @@ class NullGuardRegressionTest(unittest.TestCase):
             self.assertIn("if (divisor > 0)", source)
             self.assertIn("amount = stack1.stackSize;", source)
 
+    def test_tool_macerator_modules_keep_drops_without_a_recipe(self):
+        for filename in ("AdvancedMultiTool.java", "EnergyAxe.java", "EnergyDrill.java", "EnergyPickaxe.java", "EnergyShovel.java"):
+            source = (ROOT / "src/main/java/com/denfop/item/energy" / filename).read_text(encoding="utf-8")
+            self.assertIn("rec != null && rec.items != null && !rec.items.isEmpty()", source)
+            self.assertIn("output != null && output.items != null && !output.items.isEmpty()", source)
+            self.assertIn("rec.items.get(0).copy()", source)
+
     def test_crafting_event_checks_output_before_reading_its_item(self):
         source = (ROOT / "src/main/java/com/denfop/events/IUEventHandler.java").read_text(encoding="utf-8")
         self.assertIn(

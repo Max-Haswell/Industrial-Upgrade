@@ -48,6 +48,7 @@ def main():
             "Guard crafted program output before item access": "Исправлена проверка результата события крафта: сначала проверяется, что предмет результата существует, затем читается его тип.",
             "Spawn returned solar module when inventory is full": "Исправлена потеря возвращаемого солнечного модуля: если инвентарь игрока заполнен, предмет теперь появляется в игровом мире.",
             "Fix bonus drops and guard generator fuel division": "Исправлены бонусные дропы энергетических инструментов и защита от деления на ноль при генерации энергии из топлива.",
+            "Guard macerator bonus recipes against missing outputs": "Исправлена обработка модуля дробления на энергетических инструментах: при отсутствии рецепта предмет не теряется, а пустой результат не вызывает сбой.",
             "Guard block icon lookups against invalid metadata": "Добавлена проверка индексов метаданных и иконок у блоков машин, трансформаторов и зарядных площадок; при некорректном индексе возвращается резервная текстура.",
             "Initialize metadata zero icon for base machine block": "Исправлена инициализация иконки блока базовых машин для metadata 0: вместо пустой иконки используется зарегистрированная текстура.",
             "Authenticate latest dependency release checks": "Обновление зависимостей Draconic Evolution и CodeChickenCore теперь использует токен GitHub Actions, чтобы избежать ограничений анонимного API.",

@@ -527,11 +527,13 @@ public class EnergyPickaxe extends ItemTool implements IElectricItem, IUpgradeWi
 
                                 if (comb) {
                                     RecipeOutput rec = Recipes.macerator.getOutputFor(stack1, false);
-                                    stack1 = rec.items.get(0);
+                                    if (rec != null && rec.items != null && !rec.items.isEmpty()) {
+                                        stack1 = rec.items.get(0).copy();
+                                    }
                                 } else if (mac) {
                                     final RecipeOutput output = ic2.api.recipe.Recipes.macerator.getOutputFor(stack1, false);
-                                    if (output != null) {
-                                        stack1 = output.items.get(0);
+                                    if (output != null && output.items != null && !output.items.isEmpty()) {
+                                        stack1 = output.items.get(0).copy();
                                     }
                                 }
                                 ItemStack smelt = null;
