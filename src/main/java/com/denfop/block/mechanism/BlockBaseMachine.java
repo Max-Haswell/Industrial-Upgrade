@@ -99,6 +99,9 @@ public class BlockBaseMachine extends BlockContainer {
                     1);
             System.arraycopy(icons, 0, iconBuffer[i], 0, icons.length);
         }
+        // Metadata zero is unused by this block's machine registry, but malformed or
+        // uninitialized blocks can still be queried by renderers and web-map scanners.
+        System.arraycopy(iconBuffer[1], 0, iconBuffer[0], 0, iconBuffer[1].length);
     }
 
     @Override
