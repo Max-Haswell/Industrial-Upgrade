@@ -30,6 +30,20 @@ class OptionalIntegrationTest(unittest.TestCase):
         self.assertIn("python3 scripts/update_gtnh_de.py", workflow)
         self.assertNotIn("BrandonsCore-1.0.0.12-deobf.jar", build)
 
+    def test_gtnh_codechicken_core_replaces_separate_codechickenlib(self):
+        updater = (ROOT / "scripts/update_gtnh_ccc.py").read_text(encoding="utf-8")
+        build = (ROOT / "build.gradle").read_text(encoding="utf-8")
+        release_workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        validation_workflow = (ROOT / ".github/workflows/validate-gtnh.yml").read_text(encoding="utf-8")
+        self.assertIn("GTNewHorizons/CodeChickenCore", updater)
+        self.assertIn('endswith("-dev.jar")', updater)
+        self.assertIn("CodeChickenCore-{release['tag_name']}-dev.jar", updater)
+        self.assertIn("codechicken/lib/gui/GuiDraw.class", updater)
+        self.assertIn("updateGtnhCodeChickenCore", build)
+        self.assertIn("update_gtnh_ccc.py", release_workflow)
+        self.assertIn("update_gtnh_ccc.py", validation_workflow)
+        self.assertNotIn("CodeChickenLib-1.7.10-1.1.3.138-universal.jar", build)
+
 
 if __name__ == "__main__":
     unittest.main()

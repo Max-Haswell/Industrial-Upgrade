@@ -4,6 +4,8 @@
 
 **Draconic Evolution GTNH** хранится в `libs/Draconic-Evolution-<версия>-dev.jar`, например `libs/Draconic-Evolution-1.6.5-GTNH-dev.jar`. Скрипт `scripts/update_gtnh_de.py` перед компиляцией и release-сборкой проверяет последний GitHub Release `GTNewHorizons/Draconic-Evolution`, скачивает `*-dev.jar` с номером релиза в имени и удаляет заменённый JAR предыдущей версии. После успешной сборки CI фиксирует обновлённый бинарник в Git.
 
+**CodeChickenCore GTNH** обновляется отдельно тем же способом: `scripts/update_gtnh_ccc.py` скачивает последний `*-dev.jar`, проверяет наличие классов CodeChickenLib внутри JAR, сохраняет его как `libs/CodeChickenCore-<версия>-dev.jar` и удаляет старую версию. Отдельная зависимость `CodeChickenLib` не нужна: GTNH CodeChickenCore содержит эти классы. Скрипт запускается перед сборкой и release-сборкой, а CI сохраняет проверенный бинарник в Git.
+
 Сверка:
 
 ```bash

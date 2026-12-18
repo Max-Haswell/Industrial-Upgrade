@@ -45,7 +45,11 @@ task updateGtnhDraconicEvolution(type: Exec) {
     commandLine 'python3', 'scripts/update_gtnh_de.py'
 }
 
-compileJava.dependsOn updateGtnhDraconicEvolution
+task updateGtnhCodeChickenCore(type: Exec) {
+    commandLine 'python3', 'scripts/update_gtnh_ccc.py'
+}
+
+compileJava.dependsOn updateGtnhDraconicEvolution, updateGtnhCodeChickenCore
 
 dependencies {
     compile 'org.jetbrains:annotations:23.0.0'

@@ -52,6 +52,9 @@ jobs:
       - name: Update Draconic Evolution from GTNH latest release
         run: python3 scripts/update_gtnh_de.py
 
+      - name: Update CodeChickenCore and bundled CodeChickenLib from GTNH latest release
+        run: python3 scripts/update_gtnh_ccc.py
+
       - name: Verify pinned dependency binaries
         run: (cd libs && sha256sum -c SHA256SUMS)
 
