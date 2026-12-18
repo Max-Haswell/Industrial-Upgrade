@@ -40,7 +40,7 @@ public class EventUpdate {
         if (!this.playerNotified && this.thread.isComplete()) {
             this.playerNotified = true;
             FMLCommonHandler.instance().bus().unregister(this);
-            if (this.thread.getVersion().equals(Constants.MOD_VERSION)) {
+            if (this.thread.getVersion().replaceFirst("^[vV]", "").equals(Constants.MOD_VERSION.replaceFirst("^[vV]", ""))) {
 
                 return;
             }

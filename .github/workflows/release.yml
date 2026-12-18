@@ -45,7 +45,7 @@ jobs:
         run: |
           version="${RELEASE_TAG#v}"
           sed -i -E "s/^version = \"[0-9]+\"/version = \"$version\"/" build.gradle
-          sed -i -E "s/MOD_VERSION = \"[0-9]+\"/MOD_VERSION = \"$version\"/" src/main/java/com/denfop/Constants.java
+          sed -i -E "s/MOD_VERSION = \"v?[0-9]+\"/MOD_VERSION = \"v$version\"/" src/main/java/com/denfop/Constants.java
           sed -i -E "s/^Version:[0-9]+/Version:$version/" version.txt
           grep -E '^version = ' build.gradle
 

@@ -32,7 +32,7 @@ jobs:
           tag="v$next"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           sed -i -E "s/^version = \"[0-9]+\"/version = \"$next\"/" build.gradle
-          sed -i -E "s/MOD_VERSION = \"[0-9]+\"/MOD_VERSION = \"$next\"/" src/main/java/com/denfop/Constants.java
+          sed -i -E "s/MOD_VERSION = \"v?[0-9]+\"/MOD_VERSION = \"v$next\"/" src/main/java/com/denfop/Constants.java
           sed -i -E "s/^Version:[0-9]+/Version:$next/" version.txt
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

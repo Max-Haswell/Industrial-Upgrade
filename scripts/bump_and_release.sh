@@ -23,7 +23,7 @@ TAG="v${NEXT}"
 echo "Текущая версия: ${CURRENT} -> ${NEXT} (тег ${TAG}, ветка ${BRANCH})"
 
 sed -i -E "s/^version = \"[0-9]+\"/version = \"${NEXT}\"/" build.gradle
-sed -i -E "s/MOD_VERSION = \"[0-9]+\"/MOD_VERSION = \"${NEXT}\"/" src/main/java/com/denfop/Constants.java
+sed -i -E "s/MOD_VERSION = \"v?[0-9]+\"/MOD_VERSION = \"v${NEXT}\"/" src/main/java/com/denfop/Constants.java
 sed -i -E "s/^Version:[0-9]+/Version:${NEXT}/" version.txt
 
 git add build.gradle src/main/java/com/denfop/Constants.java version.txt
