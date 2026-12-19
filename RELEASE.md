@@ -26,9 +26,9 @@
   `IndustrialUpgrade-vN-client.jar` (без обязательной зависимости EventHelper) и
   `Industrial.Upgrade-vN-server.jar` (в `mcmod.info` задано `required-after:EventHelper`).
   Оба файла прикрепляются к одному GitHub Release для версии N.
-- EventHelper — серверная библиотека для Bukkit/приват-плагинов; исходники Industrial Upgrade
-  сейчас напрямую не вызывают её API. Серверный вариант объявляет обязательную зависимость
-  для Forge, клиентский вариант от EventHelper не зависит.
+- EventHelper — серверная библиотека для Bukkit/приват-плагинов. Серверная сборка подключает
+  совместимость через reflection: Forge-события ломания блоков проверяются EventHelper, если он
+  установлен; клиентская сборка не содержит жёсткой зависимости от его классов.
 - В песочнице Arena Java нет, поэтому jar здесь не собирается — только на GitHub Actions
   или локально на машине с JDK 8.
 

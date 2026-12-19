@@ -18,6 +18,17 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 
+    def test_eventhelper_bridge_is_optional_and_checks_server_block_breaks(self):
+        root = Path(__file__).resolve().parents[1]
+        bridge = (root / "src/main/java/com/denfop/integration/eventhelper/EventHelperCompat.java").read_text(encoding="utf-8")
+        proxy = (root / "src/main/java/com/denfop/proxy/CommonProxy.java").read_text(encoding="utf-8")
+        self.assertIn("Loader.isModLoaded(EVENT_HELPER_MOD_ID)", bridge)
+        self.assertIn('"com.gamerforea.eventhelper.util.EventUtils"', bridge)
+        self.assertIn('getMethod("cantBreak", EntityPlayer.class, World.class', bridge)
+        self.assertIn("event.setCanceled(true)", bridge)
+        self.assertIn("MinecraftForge.EVENT_BUS.register(new EventHelperCompat());", proxy)
+        self.assertNotIn("com.gamerforea.eventhelper", proxy)
+
     def test_client_stays_independent_and_server_requires_eventhelper(self):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)

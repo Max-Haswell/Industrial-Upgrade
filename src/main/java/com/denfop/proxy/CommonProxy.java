@@ -8,6 +8,7 @@ import com.denfop.IUItem;
 import com.denfop.api.Recipes;
 import com.denfop.block.base.BlocksItems;
 import com.denfop.events.IUEventHandler;
+import com.denfop.integration.eventhelper.EventHelperCompat;
 import com.denfop.events.de_mf.IUDEMFEventHandler;
 import com.denfop.events.de_mf_ep.IUMFDEEventHandler;
 import com.denfop.events.draconic.IUDEEventHandler;
@@ -110,6 +111,7 @@ public class CommonProxy implements IGuiHandler {
             }
         }
         IUEventHandler sspEventHandler = new IUEventHandler();
+        MinecraftForge.EVENT_BUS.register(new EventHelperCompat());
         MinecraftForge.EVENT_BUS.register(sspEventHandler);
         FMLCommonHandler.instance().bus().register(sspEventHandler);
 
