@@ -3,6 +3,7 @@ package com.denfop.integration.eventhelper;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import ic2.core.IC2;
+import ic2.core.util.LogCategory;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
 import net.minecraftforge.event.world.BlockEvent;
@@ -40,7 +41,8 @@ public final class EventHelperCompat {
             event.setCanceled(true);
             if (!lookupWarningLogged) {
                 lookupWarningLogged = true;
-                IC2.log.warn("EventHelper protection check failed; cancelling block breaks", exception);
+                IC2.log.warn(LogCategory.Block, exception,
+                        "EventHelper protection check failed; cancelling block breaks.");
             }
         }
     }
