@@ -24,7 +24,7 @@ buildscript {
 
 apply plugin: 'forge'
 
-version = "31"
+version = "32"
 group= "com.denfop"
 archivesBaseName = "IndustrialUpgrade"
 apply plugin: 'java'
