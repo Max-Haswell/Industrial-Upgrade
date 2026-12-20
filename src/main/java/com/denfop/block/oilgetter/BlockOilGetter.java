@@ -55,7 +55,7 @@ public class BlockOilGetter extends Block implements ITileEntityProvider {
     }
 
     public void registerBlockIcons(IIconRegister par1IconRegister) {
-
+        this.blockIcon = par1IconRegister.registerIcon("minecraft:blocks/iron_block");
     }
 
     @Override

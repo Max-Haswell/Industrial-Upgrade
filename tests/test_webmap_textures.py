@@ -11,6 +11,25 @@ class WebMapTextureTest(unittest.TestCase):
         source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block/mechanism/BlockBaseMachine.java").read_text()
         self.assertIn("System.arraycopy(iconBuffer[1], 0, iconBuffer[0], 0, iconBuffer[1].length);", source)
 
+    def test_registered_blocks_with_custom_icon_registration_never_leave_block_icon_unset(self):
+        root = Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block"
+        for source_path in root.rglob("*.java"):
+            source = source_path.read_text(encoding="utf-8")
+            if "registerBlockIcons" not in source:
+                continue
+            self.assertNotRegex(source, r"registerBlockIcons\s*\([^)]*\)\s*\{\s*}")
+        for relative in (
+            "adminpanel/BlockAdminPanel.java",
+            "base/BlockTank.java",
+            "doublemolecular/BlockDoubleMolecularTransformer.java",
+            "mechanism/BlockUpgrade.java",
+            "molecular/BlockMolecularTransformer.java",
+            "oilgetter/BlockOilGetter.java",
+            "sintezator/BlockSintezator.java",
+        ):
+            source = (root / relative).read_text(encoding="utf-8")
+            self.assertIn('registerIcon("minecraft:blocks/iron_block")', source)
+
     def test_metadata_icon_lookups_use_bounds_checked_fallback(self):
         root = Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block"
         for source_path in root.rglob("*.java"):

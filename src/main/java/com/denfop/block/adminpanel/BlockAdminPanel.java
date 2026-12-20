@@ -34,6 +34,7 @@ public class BlockAdminPanel extends BlockContainer implements ITileEntityProvid
     }
 
     public void registerBlockIcons(IIconRegister par1IconRegister) {
+        this.blockIcon = par1IconRegister.registerIcon("minecraft:blocks/iron_block");
     }
 
     @Override

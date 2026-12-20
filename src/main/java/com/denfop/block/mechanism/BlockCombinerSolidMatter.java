@@ -30,7 +30,7 @@ public class BlockCombinerSolidMatter extends Block implements ITileEntityProvid
     }
 
     public void registerBlockIcons(IIconRegister par1IconRegister) {
-
+        this.blockIcon = par1IconRegister.registerIcon("minecraft:blocks/iron_block");
     }
 
     @Override
