@@ -79,7 +79,7 @@ public class EventDarkQuantumSuitEffect {
         if (event.side == Side.CLIENT && event.phase == TickEvent.Phase.END) {
             EntityPlayer player = event.player;
             Minecraft mc = Minecraft.getMinecraft();
-            if (player.worldObj.getPlayerEntityByName(player.getCommandSenderName()) != player)
+            if (player.getEntityWorld().getPlayerEntityByName(player.getCommandSenderName()) != player)
                 return;
             WorldClient world = mc.theWorld;
             EntityStreak hat = streaks.get(player.getCommandSenderName());

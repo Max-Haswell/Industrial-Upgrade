@@ -20,7 +20,7 @@ public class StreakLocation {
         this.posY = player.boundingBox.minY;
         this.posZ = player.posZ;
         this.isSprinting = player.isSprinting();
-        this.lastTick = player.worldObj.getWorldTime();
+        this.lastTick = player.getEntityWorld().getWorldTime();
         this.height = player.height;
     }
 
