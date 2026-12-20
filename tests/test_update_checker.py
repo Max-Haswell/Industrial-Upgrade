@@ -14,6 +14,8 @@ class UpdateCheckerTest(unittest.TestCase):
         self.assertIn("FMLServerStartedEvent", core)
         self.assertIn("EventUpdate.onServerStarted();", core)
         self.assertIn("EntityJoinWorldEvent", source)
+        self.assertIn("event.player.getEntityWorld().isRemote", source)
+        self.assertNotIn("event.player.worldObj", source)
         self.assertIn("release.get(\"tag_name\")", source)
         self.assertIn("release.get(\"html_url\")", source)
         self.assertIn("MinecraftForge.EVENT_BUS.register(updateChecker)", core)

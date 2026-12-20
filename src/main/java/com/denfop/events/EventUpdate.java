@@ -41,7 +41,7 @@ public class EventUpdate {
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !event.player.worldObj.isRemote || this.clientNotified) {
+        if (event.phase != TickEvent.Phase.END || !event.player.getEntityWorld().isRemote || this.clientNotified) {
             return;
         }
         UpdateCheckThread check = this.clientCheck;
