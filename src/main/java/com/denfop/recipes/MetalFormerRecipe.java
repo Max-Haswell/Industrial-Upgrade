@@ -31,34 +31,32 @@ public class MetalFormerRecipe {
     }
 
     public static void addmolot(String input, String output, int n) {
-        ItemStack stack = OreDictionary.getOres(output).get(0);
-        stack.stackSize = n;
-        if (Recipes.metalformerRolling.getRecipes().get(new RecipeInputOreDict(input, 1)) != null) {
-            Recipes.metalformerRolling.getRecipes().remove(new RecipeInputOreDict(input, 1));
-            Recipes.metalformerRolling.addRecipe(new RecipeInputOreDict(input, 1), null,
-                    stack);
+        java.util.List<ItemStack> outputs = OreDictionary.getOres(output);
+        if (outputs == null || outputs.isEmpty() || outputs.get(0) == null) {
+            return;
         }
-
+        ItemStack stack = outputs.get(0).copy();
+        stack.stackSize = n;
+        Recipes.metalformerRolling.addRecipe(new RecipeInputOreDict(input, 1), null, stack);
     }
 
     public static void addmolot(String input, ItemStack output, int n) {
 
-        output.stackSize = n;
-        if (Recipes.metalformerRolling.getRecipes().get(new RecipeInputOreDict(input, 1)) != null) {
-            Recipes.metalformerRolling.getRecipes().remove(new RecipeInputOreDict(input, 1));
-            Recipes.metalformerRolling.addRecipe(new RecipeInputOreDict(input, 1), null,
-                    output);
+        if (output == null) {
+            return;
         }
+        ItemStack stack = output.copy();
+        stack.stackSize = n;
+        Recipes.metalformerRolling.addRecipe(new RecipeInputOreDict(input, 1), null, stack);
     }
 
     public static void addExtruding(String input, String output, int n) {
-        ItemStack stack = OreDictionary.getOres(output).get(0);
-        stack.stackSize = n;
-        if (Recipes.metalformerExtruding.getRecipes().get(new RecipeInputOreDict(input, 1)) != null) {
-            Recipes.metalformerExtruding.getRecipes().remove(new RecipeInputOreDict(input, 1));
-            Recipes.metalformerExtruding.addRecipe(new RecipeInputOreDict(input, 1), null,
-                    stack);
+        java.util.List<ItemStack> outputs = OreDictionary.getOres(output);
+        if (outputs == null || outputs.isEmpty() || outputs.get(0) == null) {
+            return;
         }
-
+        ItemStack stack = outputs.get(0).copy();
+        stack.stackSize = n;
+        Recipes.metalformerExtruding.addRecipe(new RecipeInputOreDict(input, 1), null, stack);
     }
 }

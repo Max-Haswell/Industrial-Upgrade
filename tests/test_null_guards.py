@@ -58,6 +58,28 @@ class NullGuardRegressionTest(unittest.TestCase):
         self.assertIn("continue;", source[source.index("|| !tank.getFluid().isFluidEqual"):])
         self.assertIn("if (recipes == null || output == null", source)
 
+    def test_tungsten_rolling_recipe_is_added_without_a_preexisting_ic2_recipe(self):
+        source = (ROOT / "src/main/java/com/denfop/recipes/MetalFormerRecipe.java").read_text(encoding="utf-8")
+        names = (ROOT / "src/main/java/com/denfop/register/RegisterOreDict.java").read_text(encoding="utf-8")
+        self.assertIn('list.add("Tungsten");//3', names)
+        self.assertIn("Recipes.metalformerRolling.addRecipe(new RecipeInputOreDict(input, 1), null, stack);", source)
+        self.assertNotIn("getRecipes().get(new RecipeInputOreDict(input, 1))", source)
+        self.assertIn("outputs.get(0).copy()", source)
+
+    def test_platinum_and_cobalt_ores_have_macerator_recipes_even_with_aobd(self):
+        source = (ROOT / "src/main/java/com/denfop/recipes/MaceratorRecipe.java").read_text(encoding="utf-8")
+        self.assertIn('addmacerator("orePlatinum", "crushedPlatinum", 2);', source)
+        self.assertIn('addmacerator("oreCobalt", "crushedCobalt", 2);', source)
+        self.assertIn("Recipes.macerator.addRecipe(new RecipeInputOreDict(input, 1), null, stack);", source)
+        self.assertIn("outputs.get(0).copy()", source)
+        self.assertNotIn("getRecipes().get(new RecipeInputOreDict(input, 1))", source)
+        self.assertIn('Loader.isModLoaded("EnderIO")', source)
+        self.assertIn('Loader.isModLoaded("ThermalExpansion")', source)
+        enderio = (ROOT / "src/main/java/com/denfop/recipes/EnderIOSagMillIntegration.java").read_text(encoding="utf-8")
+        thermal = (ROOT / "src/main/java/com/denfop/recipes/ThermalExpansionPulverizerIntegration.java").read_text(encoding="utf-8")
+        self.assertIn("CrusherRecipeManager.getInstance().addRecipe", enderio)
+        self.assertIn("ThermalExpansionHelper.addPulverizerRecipe", thermal)
+
     def test_optional_thaumcraft_ore_entries_are_checked_before_indexing(self):
         source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
         helper = source[source.index("private static void addOreDictionaryFirstIfPresent"):source.index("@SubscribeEvent", source.index("private static void addOreDictionaryFirstIfPresent"))]
