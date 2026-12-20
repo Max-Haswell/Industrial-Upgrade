@@ -7,6 +7,7 @@ import com.denfop.block.base.BlocksItems;
 import com.denfop.container.ContainerAdvOilRefiner;
 import com.denfop.gui.GUIAdvOilRefiner;
 import com.denfop.tiles.neutroniumgenerator.TileEntityElectricMachine;
+import com.denfop.utils.OilFluidCompat;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.api.network.INetworkTileEntityEventListener;
@@ -229,7 +230,7 @@ public class TileEntityAdvOilRefiner extends TileEntityElectricMachine implement
 
 
     public boolean canFill(ForgeDirection from, Fluid fluid) {
-        return fluid == BlocksItems.getFluid("fluidneft") || fluid == BlocksItems.getFluid("fluidpolyeth") || fluid == BlocksItems.getFluid("fluidpolyprop");
+        return OilFluidCompat.isRefineryInput(fluid);
     }
 
     public boolean canFill1(Fluid fluid) {
@@ -325,7 +326,8 @@ public class TileEntityAdvOilRefiner extends TileEntityElectricMachine implement
     }
 
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        return this.canFill(from, resource.getFluid()) ? this.getFluidTank().fill(resource, doFill) : 0;
+        FluidStack refineryInput = OilFluidCompat.normalizeRefineryInput(resource);
+        return refineryInput != null ? this.getFluidTank().fill(refineryInput, doFill) : 0;
     }
 
     public void fill1(FluidStack resource, boolean doFill) {

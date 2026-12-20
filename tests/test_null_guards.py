@@ -80,6 +80,17 @@ class NullGuardRegressionTest(unittest.TestCase):
         self.assertIn("CrusherRecipeManager.getInstance().addRecipe", enderio)
         self.assertIn("ThermalExpansionHelper.addPulverizerRecipe", thermal)
 
+    def test_oil_refiners_normalize_external_crude_oil_fluids_before_filling(self):
+        helper = (ROOT / "src/main/java/com/denfop/utils/OilFluidCompat.java").read_text(encoding="utf-8")
+        self.assertIn('normalizedName.equals("oil")', helper)
+        self.assertIn('normalizedName.contains("crude")', helper)
+        self.assertIn('normalizedName.contains("neft")', helper)
+        for filename in ("TileEntityOilRefiner.java", "TileEntityAdvOilRefiner.java"):
+            source = (ROOT / "src/main/java/com/denfop/tiles/base" / filename).read_text(encoding="utf-8")
+            self.assertIn("OilFluidCompat.normalizeRefineryInput(resource)", source)
+            self.assertIn("this.getFluidTank().fill(refineryInput, doFill)", source)
+            self.assertIn("return OilFluidCompat.isRefineryInput(fluid);", source)
+
     def test_optional_thaumcraft_ore_entries_are_checked_before_indexing(self):
         source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
         helper = source[source.index("private static void addOreDictionaryFirstIfPresent"):source.index("@SubscribeEvent", source.index("private static void addOreDictionaryFirstIfPresent"))]
