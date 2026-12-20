@@ -270,8 +270,11 @@ public class IUCore {
                     "com.denfop.integration.waila.WailaHandler.callbackRegister");
         if (Loader.isModLoaded("modtweaker2"))
             CTCore.register();
-        if (!Config.disableUpdateCheck)
-            FMLCommonHandler.instance().bus().register(new EventUpdate());
+        if (!Config.disableUpdateCheck) {
+            EventUpdate updateChecker = new EventUpdate();
+            FMLCommonHandler.instance().bus().register(updateChecker);
+            MinecraftForge.EVENT_BUS.register(updateChecker);
+        }
         if (Loader.isModLoaded("neresources")) {
             NeiInit init = new NeiInit();
             init.init();

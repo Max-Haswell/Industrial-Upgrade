@@ -2,161 +2,136 @@ package com.denfop.events;
 
 import com.denfop.Constants;
 import com.denfop.utils.ModUtils;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
-import net.minecraft.util.StringUtils;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
 
+/** Checks GitHub's latest published release after a client enters a world or the server starts. */
 public class EventUpdate {
-    private final UpdateCheckThread thread;
+    private static final String RELEASE_API = "https://api.github.com/repos/Max-Haswell/Industrial-Upgrade/releases/latest";
+    private static final AtomicBoolean CLIENT_CHECK_STARTED = new AtomicBoolean(false);
+    private static final AtomicBoolean SERVER_CHECK_STARTED = new AtomicBoolean(false);
 
-    private int delay = 40;
+    private volatile UpdateCheckThread clientCheck;
+    private boolean clientNotified;
 
-    private boolean playerNotified = false;
-
-    public EventUpdate() {
-        this.thread = new UpdateCheckThread();
-        this.thread.start();
+    @SubscribeEvent
+    public void onClientPlayerJoinWorld(EntityJoinWorldEvent event) {
+        if (!event.world.isRemote || !(event.entity instanceof EntityPlayer)) {
+            return;
+        }
+        if (CLIENT_CHECK_STARTED.compareAndSet(false, true)) {
+            this.clientCheck = new UpdateCheckThread(false);
+            this.clientCheck.start();
+        }
     }
 
     @SubscribeEvent
-    public void tickStart(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.START)
-            return;
-        if (this.delay > 0) {
-            this.delay--;
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !event.player.worldObj.isRemote || this.clientNotified) {
             return;
         }
-        if (!this.playerNotified && this.thread.isComplete()) {
-            this.playerNotified = true;
-            FMLCommonHandler.instance().bus().unregister(this);
-            if (this.thread.getVersion().replaceFirst("^[vV]", "").equals(Constants.MOD_VERSION.replaceFirst("^[vV]", ""))) {
+        UpdateCheckThread check = this.clientCheck;
+        if (check == null || !check.isComplete()) {
+            return;
+        }
+        this.clientNotified = true;
+        if (check.isUpdateAvailable()) {
+            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.BLUE + "[IU] "
+                    + EnumChatFormatting.YELLOW + "A new version is available: " + check.getVersion()));
+            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.AQUA
+                    + check.getReleaseUrl()));
+        }
+        FMLCommonHandler.instance().bus().unregister(this);
+    }
 
-                return;
-            }
-            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.AQUA + "" + EnumChatFormatting.BOLD + StatCollector.translateToLocal("updatemod4") + " " + EnumChatFormatting.RESET + EnumChatFormatting.BOLD + StatCollector.translateToLocal("updatemod") + EnumChatFormatting.RESET + EnumChatFormatting.GREEN + "" + EnumChatFormatting.BOLD + this.thread.getVersion()));
-            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.BLUE + "" + EnumChatFormatting.BOLD + "[IU] " + StatCollector.translateToLocal("updatemod5")));
-            event.player.addChatComponentMessage(new ChatComponentText(this.thread.getChangelog()));
-            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.BLUE + "" + EnumChatFormatting.BOLD + "[IU] " + StatCollector.translateToLocal("updatemod2")));
-            event.player.addChatComponentMessage(new ChatComponentText(this.thread.getDownload()));
-
-
-        } else if (this.thread.isFailed()) {
-            this.playerNotified = true;
-            FMLCommonHandler.instance().bus().unregister(this);
-            event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.DARK_PURPLE + StatCollector.translateToLocal("updatemod4") + EnumChatFormatting.RED + StatCollector.translateToLocal("updatemod3")));
-            if (!StringUtils.isNullOrEmpty(this.thread.getNote()[0]))
-                event.player.addChatComponentMessage(new ChatComponentText(EnumChatFormatting.RED + this.thread.getNote()[0]));
+    @SubscribeEvent
+    public void onServerStarted(FMLServerStartedEvent event) {
+        if (SERVER_CHECK_STARTED.compareAndSet(false, true)) {
+            new UpdateCheckThread(true).start();
         }
     }
 
-    public static class UpdateCheckThread extends Thread {
-        private final String[] note = new String[5];
-        private volatile String version = null;
-        private volatile boolean complete = false;
+    public static final class UpdateCheckThread extends Thread {
+        private final boolean serverCheck;
+        private volatile boolean complete;
+        private volatile boolean updateAvailable;
+        private volatile String version;
+        private volatile String releaseUrl;
 
-        private volatile boolean failed = false;
-        private volatile String changelogurl = null;
-        private volatile String download = null;
+        private UpdateCheckThread(boolean serverCheck) {
+            super("Industrial Upgrade release checker");
+            this.serverCheck = serverCheck;
+            setDaemon(true);
+        }
 
+        @Override
         public void run() {
-            ModUtils.info("[Update Checker] Thread Started");
-            final String baseUrl = "https://raw.githubusercontent.com/ZelGimi/industrialupgrade/1.7.10-dev/";
-            try (BufferedReader reader = openReader(new URL(baseUrl + "version.txt"))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    int separator = line.indexOf(':');
-                    if (separator < 0) {
-                        continue;
-                    }
-                    String value = line.substring(separator + 1).trim();
-                    if (line.startsWith("Version")) {
-                        this.version = value;
-                    } else if (line.startsWith("CurseForge")) {
-                        this.download = value;
-                    } else if (line.startsWith("Changelog")) {
-                        String changelogFile = value;
-                        this.changelogurl = baseUrl + "changelog.txt";
-                        readChangelog(new URL(baseUrl + changelogFile));
-                    }
+            try {
+                URLConnection connection = new URL(RELEASE_API).openConnection();
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("User-Agent", "Industrial-Upgrade-Update-Checker");
+                JsonObject release;
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                        connection.getInputStream(), StandardCharsets.UTF_8))) {
+                    release = new JsonParser().parse(reader).getAsJsonObject();
                 }
-                if (this.download != null && this.version != null) {
-                    this.complete = true;
-                    ModUtils.info("[Update Checker] Thread Finished");
-                } else {
-                    this.note[0] = "[Invalid Response]";
-                    this.failed = true;
+                this.version = release.get("tag_name").getAsString();
+                this.releaseUrl = release.get("html_url").getAsString();
+                this.updateAvailable = parseVersion(this.version) > parseVersion(Constants.MOD_VERSION);
+                if (this.serverCheck) {
+                    if (this.updateAvailable) {
+                        ModUtils.info("[Update Checker] New version available: " + this.version + " - " + this.releaseUrl);
+                    } else {
+                        ModUtils.info("[Update Checker] Industrial Upgrade is up to date (" + Constants.MOD_VERSION + ").");
+                    }
                 }
             } catch (Exception e) {
-                ModUtils.info("[Update Checker] Check Failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
-                this.note[0] = e.getClass().getSimpleName();
-                this.failed = true;
+                ModUtils.info("[Update Checker] Check failed: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            } finally {
+                this.complete = true;
             }
         }
 
-        private void readChangelog(URL changelogURL) throws IOException {
-            try (BufferedReader reader = openReader(changelogURL)) {
-                String line;
-                boolean matchingVersion = false;
-                int noteIndex = 0;
-                while ((line = reader.readLine()) != null) {
-                    if (line.startsWith("#")) {
-                        continue;
-                    }
-                    int separator = line.indexOf(':');
-                    if (separator >= 0) {
-                        matchingVersion = this.version.equals(line.substring(separator + 1).trim());
-                        continue;
-                    }
-                    if (!matchingVersion || noteIndex >= this.note.length) {
-                        continue;
-                    }
-                    int dot = line.indexOf('.');
-                    String description = dot >= 0 ? line.substring(dot + 1).trim() : line.trim();
-                    this.note[noteIndex++] = "- " + description;
-                }
+        private static int parseVersion(String value) {
+            String digits = value == null ? "" : value.replaceFirst("^[vV]", "");
+            try {
+                return Integer.parseInt(digits);
+            } catch (NumberFormatException ignored) {
+                return -1;
             }
-        }
-
-        private static BufferedReader openReader(URL url) throws IOException {
-            URLConnection connection = url.openConnection();
-            connection.setConnectTimeout(5000);
-            connection.setReadTimeout(5000);
-            return new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));
-        }
-
-        public String getVersion() {
-            return this.version;
-        }
-
-        public String getChangelog() {
-            return this.changelogurl;
-        }
-
-        public String getDownload() {
-            return this.download;
-        }
-
-        public String[] getNote() {
-            return this.note;
         }
 
         public boolean isComplete() {
             return this.complete;
         }
 
-        public boolean isFailed() {
-            return this.failed;
+        public boolean isUpdateAvailable() {
+            return this.updateAvailable;
+        }
+
+        public String getVersion() {
+            return this.version;
+        }
+
+        public String getReleaseUrl() {
+            return this.releaseUrl;
         }
     }
 }
