@@ -6,6 +6,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OptionalIntegrationTest(unittest.TestCase):
+    def test_buildcraft_oil_and_fuel_are_used_when_available(self):
+        blocks_items = (ROOT / "src/main/java/com/denfop/block/base/BlocksItems.java").read_text()
+        constants = (ROOT / "src/main/java/com/denfop/Constants.java").read_text()
+        self.assertIn('Loader.isModLoaded("BuildCraft|Energy")', blocks_items)
+        self.assertIn('FluidRegistry.getFluid("oil")', blocks_items)
+        self.assertIn('FluidRegistry.getFluid("fuel")', blocks_items)
+        self.assertIn('fluids.put("fluidneft", buildCraftOil)', blocks_items)
+        self.assertIn('fluids.put("fluiddizel", buildCraftFuel)', blocks_items)
+        self.assertIn('after:BuildCraft|Energy', constants)
+
     def test_mod_does_not_claim_an_unconfigured_jar_signature(self):
         source = (ROOT / "src/main/java/com/denfop/IUCore.java").read_text(encoding="utf-8")
         self.assertNotIn("certificateFingerprint", source)

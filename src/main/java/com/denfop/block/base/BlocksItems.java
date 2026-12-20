@@ -3,6 +3,7 @@ package com.denfop.block.base;
 
 import com.denfop.Constants;
 import com.denfop.fluid.IUFluid;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLMissingMappingsEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameData;
@@ -29,12 +30,34 @@ public class BlocksItems {
 
     }
 
+    private static boolean buildCraftFluidsActive;
+
+    public static boolean isUsingBuildCraftFluids() {
+        return buildCraftFluidsActive;
+    }
+
     private static void initFluids() {
         registerIC2fluid("fluidNeutron", 3867955, 3000, 300, false);
         registerIC2fluid("fluidHelium", 10983500, 1000, 300, true);
         registerIC2fluid("fluidbenz", 3867955, 3000, 500, false);
-        registerIC2fluid("fluiddizel", 3867955, 3000, 500, false);
-        registerIC2fluid("fluidneft", 3867955, 3000, 500, false);
+        Fluid buildCraftOil = null;
+        Fluid buildCraftFuel = null;
+        if (Loader.isModLoaded("BuildCraft|Energy")) {
+            buildCraftOil = FluidRegistry.getFluid("oil");
+            buildCraftFuel = FluidRegistry.getFluid("fuel");
+        }
+        buildCraftFluidsActive = buildCraftOil != null && buildCraftFuel != null;
+        if (buildCraftFluidsActive) {
+            // Keep IU's internal keys stable for existing machines, recipes and saves,
+            // but point them at BuildCraft's actual registered fluids.
+            fluids.put("fluidneft", buildCraftOil);
+            fluidBlocks.put("fluidneft", buildCraftOil.getBlock());
+            fluids.put("fluiddizel", buildCraftFuel);
+            fluidBlocks.put("fluiddizel", buildCraftFuel.getBlock());
+        } else {
+            registerIC2fluid("fluiddizel", 3867955, 3000, 500, false);
+            registerIC2fluid("fluidneft", 3867955, 3000, 500, false);
+        }
 //
         registerIC2fluid("fluidpolyeth", 3867955, 3000, 2000, true);
         registerIC2fluid("fluidpolyprop", 3867955, 3000, 2000, true);
@@ -89,7 +112,10 @@ public class BlocksItems {
     public void textureHook(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() == 0) {
             for (Map.Entry<String, Fluid> entry : fluids.entrySet()) {
-
+                if (buildCraftFluidsActive && (entry.getKey().equals("fluidneft") || entry.getKey().equals("fluiddizel"))) {
+                    // Do not replace BuildCraft's own fluid textures with IU textures.
+                    continue;
+                }
                 IIcon still = event.map.registerIcon(Constants.TEXTURES_MAIN + "blocks/" + entry.getKey().substring(entry.getKey().indexOf("d") + 1).toLowerCase() + "_still");
                 IIcon flow = event.map.registerIcon(Constants.TEXTURES_MAIN + "blocks/" + entry.getKey().substring(entry.getKey().indexOf("d") + 1).toLowerCase() + "_flow");
 
