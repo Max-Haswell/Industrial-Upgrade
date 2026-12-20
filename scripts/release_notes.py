@@ -73,6 +73,9 @@ def main():
             "Use BuildCraft oil and fuel when available": "Добавлена поддержка нефти и топлива BuildCraft: при установленном BuildCraft нефтепереработчики и совместимые механизмы используют его жидкости.",
             "Check latest GitHub release on world and server start": "Добавлена автоматическая проверка последнего релиза GitHub при входе игрока в мир или после полной загрузки сервера.",
             "Make release descriptions concise and Russian": "Исправлены описания изменений в релизах: текст приведён к русскому языку, убрана лишняя приставка, каждое изменение выводится отдельной строкой.",
+            "Replace player world field accessors": "Заменено прямое обращение к полю мира игрока на совместимый метод получения мира.",
+            "Remove automatic release update checker": "Полностью удалена автоматическая проверка обновлений Industrial Upgrade.",
+            "Fix repeated generic release descriptions": "Исправлены заметки релиза: для каждого изменения указывается его содержание, а публикация прерывается, если не задан русский перевод коммита.",
         }
     rows = []
     for line in entries.splitlines():
@@ -82,9 +85,9 @@ def main():
             continue
         description = translations.get(subject, subject).strip()
         if description == subject and not re.search(r"[А-Яа-яЁё]", subject):
-            # Never leak English commit subjects or repetitive prefixes into public notes.
-            # Changes with no curated translation still get their own Russian row.
-            description = "Внесено обновление Industrial Upgrade."
+            raise SystemExit(
+                f"Missing Russian release-note translation for commit {commit[:7]}: {subject!r}"
+            )
         description = description.replace("|", "\\|")
         short = commit[:7]
         rows.append(f"| {len(rows) + 1} | {description} | [`{short}`]({REPO}/commit/{commit}) |")

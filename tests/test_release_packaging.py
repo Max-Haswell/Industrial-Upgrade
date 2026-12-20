@@ -15,7 +15,10 @@ class ReleasePackagingTest(unittest.TestCase):
         generator = (Path(__file__).resolve().parents[1] / "scripts/release_notes.py").read_text(encoding="utf-8")
         self.assertIn("Remove nonexistent mod signing fingerprint", generator)
         self.assertNotIn("Изменение: {subject}", generator)
-        self.assertIn("Внесено обновление Industrial Upgrade.", generator)
+        self.assertNotIn("Внесено обновление Industrial Upgrade.", generator)
+        self.assertIn("Missing Russian release-note translation", generator)
+        self.assertIn("Replace player world field accessors", generator)
+        self.assertIn("Remove automatic release update checker", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 
