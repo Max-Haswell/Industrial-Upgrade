@@ -281,6 +281,11 @@ public class IUCore {
         }
     }
 
+    @Mod.EventHandler
+    public void onServerStarted(FMLServerStartedEvent event) {
+        EventUpdate.onServerStarted();
+    }
+
     @EventHandler
     public void onMissingMappings(FMLMissingMappingsEvent event) {
         BlocksItems.onMissingMappings(event);

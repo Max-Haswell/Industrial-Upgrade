@@ -5,7 +5,6 @@ import com.denfop.utils.ModUtils;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.event.FMLServerStartedEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import net.minecraft.entity.player.EntityPlayer;
@@ -59,8 +58,7 @@ public class EventUpdate {
         FMLCommonHandler.instance().bus().unregister(this);
     }
 
-    @SubscribeEvent
-    public void onServerStarted(FMLServerStartedEvent event) {
+    public static void onServerStarted() {
         if (SERVER_CHECK_STARTED.compareAndSet(false, true)) {
             new UpdateCheckThread(true).start();
         }
