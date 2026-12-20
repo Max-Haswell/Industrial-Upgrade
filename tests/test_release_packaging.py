@@ -14,7 +14,8 @@ class ReleasePackagingTest(unittest.TestCase):
     def test_release_notes_localize_untranslated_english_subjects(self):
         generator = (Path(__file__).resolve().parents[1] / "scripts/release_notes.py").read_text(encoding="utf-8")
         self.assertIn("Remove nonexistent mod signing fingerprint", generator)
-        self.assertIn("Изменение: {subject}", generator)
+        self.assertNotIn("Изменение: {subject}", generator)
+        self.assertIn("Внесено обновление Industrial Upgrade.", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 
