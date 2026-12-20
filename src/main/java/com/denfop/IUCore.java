@@ -7,7 +7,6 @@ import com.denfop.api.upgrade.BaseUpgradeSystem;
 import com.denfop.api.upgrade.UpgradeSystem;
 import com.denfop.audio.AudioManager;
 import com.denfop.block.base.BlocksItems;
-import com.denfop.events.EventUpdate;
 import com.denfop.events.TickHandlerIU;
 import com.denfop.integration.adv.AdvFix;
 import com.denfop.integration.compactsolar.CompactSolarIntegration;
@@ -270,20 +269,10 @@ public class IUCore {
                     "com.denfop.integration.waila.WailaHandler.callbackRegister");
         if (Loader.isModLoaded("modtweaker2"))
             CTCore.register();
-        if (!Config.disableUpdateCheck) {
-            EventUpdate updateChecker = new EventUpdate();
-            FMLCommonHandler.instance().bus().register(updateChecker);
-            MinecraftForge.EVENT_BUS.register(updateChecker);
-        }
         if (Loader.isModLoaded("neresources")) {
             NeiInit init = new NeiInit();
             init.init();
         }
-    }
-
-    @Mod.EventHandler
-    public void onServerStarted(FMLServerStartedEvent event) {
-        EventUpdate.onServerStarted();
     }
 
     @EventHandler
