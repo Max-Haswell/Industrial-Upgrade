@@ -76,6 +76,7 @@ def main():
             "Replace player world field accessors": "Заменено прямое обращение к полю мира игрока на совместимый метод получения мира.",
             "Remove automatic release update checker": "Полностью удалена автоматическая проверка обновлений Industrial Upgrade.",
             "Fix repeated generic release descriptions": "Исправлены заметки релиза: для каждого изменения указывается его содержание, а публикация прерывается, если не задан русский перевод коммита.",
+            "Limit stored-item charging to machine output": "Исправлена зарядка предметов во внутреннем слоте МФЭ: за один тик расходуется не больше энергии, чем допускает выходная мощность машины.",
         }
     rows = []
     for line in entries.splitlines():

@@ -19,6 +19,7 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Missing Russian release-note translation", generator)
         self.assertIn("Replace player world field accessors", generator)
         self.assertIn("Remove automatic release update checker", generator)
+        self.assertIn("Limit stored-item charging to machine output", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 

@@ -556,11 +556,13 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
         if (this.energy2 >= this.maxStorage2) {
             this.energy2 = this.maxStorage2;
         }
-        if (!this.inputslotA.isEmpty())
-            if (this.inputslotA.charge(this.energy > 1D ? this.energy : 0, this.inputslotA.get(0), true) != 0) {
-                this.energy -= this.inputslotA.charge(this.energy > 1D ? this.energy : 0, this.inputslotA.get(0), false);
-                needsInvUpdate = ((this.energy > 1D ? this.energy : 0) > 0.0D);
+        if (!this.inputslotA.isEmpty()) {
+            double availableForCharging = Math.min(this.output, Math.max(0.0D, this.energy));
+            if (this.inputslotA.charge(availableForCharging, this.inputslotA.get(0), true) != 0) {
+                this.energy -= this.inputslotA.charge(availableForCharging, this.inputslotA.get(0), false);
+                needsInvUpdate = true;
             }
+        }
         if (this.inputslotB.get(0) != null)
             if (this.inputslotB.discharge(this.energy < this.maxStorage ? this.energy : 0, this.inputslotB.get(0), true) != 0) {
 
