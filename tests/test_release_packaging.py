@@ -22,6 +22,7 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Limit stored-item charging to machine output", generator)
         self.assertIn("Guard optional ore-dictionary recipe outputs", generator)
         self.assertIn("Guard comb macerator ore outputs", generator)
+        self.assertIn("Guard optional ore dictionary lookups in recipe registration", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 

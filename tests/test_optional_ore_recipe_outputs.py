@@ -14,6 +14,12 @@ class OptionalOreRecipeOutputTest(unittest.TestCase):
         self.assertIn("Ic2Items.iridiumShard.copy()", source)
         self.assertNotIn('OreDictionary.getOres("ingotIridium").get(0)', source)
 
+    def test_compressor_skips_absent_outputs_and_copies_registered_stack(self):
+        source = (ROOT / "src/main/java/com/denfop/recipes/CompressorRecipe.java").read_text()
+        self.assertIn("if (outputs.isEmpty())", source)
+        self.assertIn("outputs.get(0).copy()", source)
+        self.assertNotIn("OreDictionary.getOres(output).get(0)", source)
+
     def test_comb_macerator_checks_output_and_copies_ore_dictionary_stack(self):
         source = (ROOT / "src/main/java/com/denfop/tiles/mechanism/TileEntityCombMacerator.java").read_text()
         self.assertIn("!OreDictionary.getOres(name).isEmpty()", source)
@@ -21,6 +27,11 @@ class OptionalOreRecipeOutputTest(unittest.TestCase):
         self.assertIn("outputs.get(outputIndex).copy()", source)
         self.assertIn('"crushedSilver".equals(output) && outputs.size() > 1', source)
         self.assertNotIn("stack = OreDictionary.getOres(output).get(0)", source)
+
+    def test_quarry_module_tooltips_ignore_missing_ore_dictionary_keys(self):
+        source = (ROOT / "src/main/java/com/denfop/item/modules/QuarryModule.java").read_text()
+        self.assertEqual(source.count("if (!ores.isEmpty())"), 2)
+        self.assertNotIn("OreDictionary.getOres(ore).get(0)", source)
 
     def test_alloy_smelter_skips_optional_electrum_and_invar_outputs(self):
         source = (ROOT / "src/main/java/com/denfop/tiles/mechanism/TileEntityAlloySmelter.java").read_text()

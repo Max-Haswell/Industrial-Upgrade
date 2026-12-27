@@ -104,8 +104,10 @@ public class QuarryModule extends Item {
                     String ore = ModUtils.NBTGetString(itemStack, l);
                     if (ore.startsWith("ore") || ore.startsWith("gem") || ore.startsWith("ingot") || ore.startsWith("dust") || ore.startsWith("shard")) {
 
-                        ItemStack stack = OreDictionary.getOres(ore).get(0);
-                        info.add(stack.getDisplayName());
+                        List<ItemStack> ores = OreDictionary.getOres(ore);
+                        if (!ores.isEmpty()) {
+                            info.add(ores.get(0).getDisplayName());
+                        }
 
                     }
 
@@ -120,8 +122,10 @@ public class QuarryModule extends Item {
                     String ore = ModUtils.NBTGetString(itemStack, l);
                     if (ore.startsWith("ore") || ore.startsWith("gem") || ore.startsWith("ingot") || ore.startsWith("dust") || ore.startsWith("shard")) {
 
-                        ItemStack stack = OreDictionary.getOres(ore).get(0);
-                        info.add(stack.getDisplayName());
+                        List<ItemStack> ores = OreDictionary.getOres(ore);
+                        if (!ores.isEmpty()) {
+                            info.add(ores.get(0).getDisplayName());
+                        }
 
                     }
 

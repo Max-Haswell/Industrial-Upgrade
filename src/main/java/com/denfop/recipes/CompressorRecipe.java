@@ -60,9 +60,11 @@ public class CompressorRecipe {
     }
 
     public static void addcompressor(String input, int n, String output) {
-
-        Recipes.compressor.addRecipe(new RecipeInputOreDict(input, n), null,
-                OreDictionary.getOres(output).get(0));
+        java.util.List<ItemStack> outputs = OreDictionary.getOres(output);
+        if (outputs.isEmpty()) {
+            return;
+        }
+        Recipes.compressor.addRecipe(new RecipeInputOreDict(input, n), null, outputs.get(0).copy());
     }
 
     public static void addcompressor(ItemStack input, ItemStack output) {
