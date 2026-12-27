@@ -82,6 +82,7 @@ def main():
             "Guard optional ore dictionary lookups in recipe registration": "Защищена регистрация рецептов компрессора и подсказки модулей карьера: отсутствующие записи Ore Dictionary больше не вызывают сбой.",
             "Fix double charging and stuck RF transfers": "Исправлена передача RF к предметам в МФЭ и солнечных панелях: устранено двойное списание энергии и зависание при нулевом приёме предметом.",
             "Fix analyzer metrics and skip invalid spawner entities": "Исправлен расчёт процентов в интерфейсе анализатора и добавлена защита спавнера от отсутствующих или не являющихся существами записей мобов.",
+            "Harden texture atlas sheet input and decoding": "Укреплена загрузка листов текстур: проверяются размеры сетки и декодирование изображений, а входной поток закрывается после чтения.",
         }
     rows = []
     for line in entries.splitlines():

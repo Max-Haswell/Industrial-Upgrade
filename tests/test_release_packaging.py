@@ -25,6 +25,7 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Guard optional ore dictionary lookups in recipe registration", generator)
         self.assertIn("Fix double charging and stuck RF transfers", generator)
         self.assertIn("Fix analyzer metrics and skip invalid spawner entities", generator)
+        self.assertIn("Harden texture atlas sheet input and decoding", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 

@@ -29,8 +29,18 @@ public class TextureAtlasSheet extends TextureAtlasSprite {
     }
 
     public static IIcon[] unstitchIcons(IIconRegister iconRegister, String name, int columns, int rows) {
+        if (iconRegister == null || name == null || rows <= 0 || columns <= 0) {
+            throw new IllegalArgumentException("Texture atlas name, registration target, rows, and columns must be valid.");
+        }
+        long iconCount = (long) rows * columns;
+        if (iconCount > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Texture atlas contains too many icons: " + iconCount);
+        }
+        if (!(iconRegister instanceof TextureMap)) {
+            throw new IllegalArgumentException("Texture atlas icons require a Minecraft TextureMap.");
+        }
         TextureMap textureMap = (TextureMap) iconRegister;
-        int numIcons = rows * columns;
+        int numIcons = (int) iconCount;
         IIcon[] icons = new IIcon[numIcons];
         for (int i = 0; i < numIcons; i++) {
             String texName = name + "." + i;
@@ -55,30 +65,31 @@ public class TextureAtlasSheet extends TextureAtlasSprite {
         location = new ResourceLocation(location.getResourceDomain(), "textures/blocks/" + location.getResourcePath() + ".png");
 
         BufferedImage image;
-        IResource resource = null;
         try {
-            resource = manager.getResource(location);
-            image = ImageIO.read(resource.getInputStream());
+            IResource resource = manager.getResource(location);
+            try (java.io.InputStream input = resource.getInputStream()) {
+                image = ImageIO.read(input);
+            }
         } catch (IOException ex) {
             FMLLog.log(Level.WARN, "Failed to load sub-texture from {0}: {1}", location.getResourcePath(), ex.getLocalizedMessage());
             return true;
-        } finally {
-            if (resource != null)
-                try {
-                    resource.getInputStream().close();
-                } catch (IOException ignored) {
-                }
+        }
+        if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0
+                || image.getWidth() % columns != 0 || image.getHeight() % rows != 0) {
+            FMLLog.log(Level.WARN, "Invalid texture atlas sheet dimensions for {0}.", location.getResourcePath());
+            return true;
         }
 
         int mipmapLevels = Minecraft.getMinecraft().gameSettings.mipmapLevels;
 
-        int size = image.getHeight() / rows;
+        int cellWidth = image.getWidth() / columns;
+        int cellHeight = image.getHeight() / rows;
         int x = index % columns;
         int y = index / columns;
 
         BufferedImage subImage;
         try {
-            subImage = image.getSubimage(x * size, y * size, size, size);
+            subImage = image.getSubimage(x * cellWidth, y * cellHeight, cellWidth, cellHeight);
         } catch (RasterFormatException ex) {
             FMLLog.log(Level.WARN, "Failed to load sub-texture from %s - %sx%s: %s", location.getResourcePath(), image.getWidth(), image.getHeight(), ex.getLocalizedMessage());
             return true;
