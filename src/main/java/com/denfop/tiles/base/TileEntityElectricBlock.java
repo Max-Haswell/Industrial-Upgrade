@@ -100,6 +100,23 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
 
     }
 
+    private static double transferRfToItem(TileEntityElectricBlock tile, IEnergyContainerItem item, ItemStack stack) {
+        if (tile.energy2 <= 0.0D || item.getEnergyStored(stack) >= item.getMaxEnergyStored(stack)) {
+            return 0.0D;
+        }
+        int offered = (int) Math.min(Integer.MAX_VALUE, Math.floor(tile.energy2));
+        if (offered <= 0) {
+            return 0.0D;
+        }
+        int accepted = item.receiveEnergy(stack, offered, false);
+        if (accepted <= 0) {
+            return 0.0D;
+        }
+        double transferred = Math.min((double) accepted, tile.energy2);
+        tile.energy2 -= transferred;
+        return transferred;
+    }
+
     public static void module_charge(EntityPlayer entityPlayer, TileEntityElectricBlock tile) {
 
         if (tile.movementcharge) {
@@ -138,18 +155,8 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
                 if (charged != null) {
 
                     if (charged.getItem() instanceof IEnergyContainerItem && tile.energy2 > 0) {
-                        double sent = 0;
-
                         IEnergyContainerItem item = (IEnergyContainerItem) charged.getItem();
-                        double energy_temp = tile.energy2;
-                        while (item.getEnergyStored(charged) < item.getMaxEnergyStored(charged)
-                                && tile.energy2 > 0) {
-                            sent = (sent + tile.extractEnergy1(
-                                    item.receiveEnergy(charged, (int) tile.energy2, false), false));
-
-                        }
-                        energy_temp -= (sent);
-                        tile.energy2 = energy_temp;
+                        double sent = transferRfToItem(tile, item, charged);
                         if (sent > 0) {
 
                             entityPlayer
@@ -202,18 +209,8 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
                 if (charged != null) {
 
                     if (charged.getItem() instanceof IEnergyContainerItem && tile.energy2 > 0) {
-                        double sent = 0;
-
                         IEnergyContainerItem item = (IEnergyContainerItem) charged.getItem();
-                        double energy_temp = tile.energy2;
-                        while (item.getEnergyStored(charged) < item.getMaxEnergyStored(charged)
-                                && tile.energy2 > 0) {
-                            sent = (sent + tile.extractEnergy1(
-                                    item.receiveEnergy(charged, (int) tile.energy2, false), false));
-
-                        }
-                        energy_temp -= (sent);
-                        tile.energy2 = energy_temp;
+                        double sent = transferRfToItem(tile, item, charged);
                         if (sent > 0) {
 
                             entityPlayer
@@ -294,18 +291,8 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
         if (itemstack.getItem() == Ic2Items.debug.getItem())
             return;
         if (this.energy2 > 0 && itemstack.getItem() instanceof IEnergyContainerItem) {
-            double sent = 0;
-
             IEnergyContainerItem item = (IEnergyContainerItem) itemstack.getItem();
-            double energy_temp = this.energy2;
-            if (item.getEnergyStored(itemstack) < item.getMaxEnergyStored(itemstack)
-                    && this.energy2 > 0) {
-                sent = (sent + this.extractEnergy1(
-                        item.receiveEnergy(itemstack, (int) this.energy2, false), false));
-
-            }
-            energy_temp -= (sent * 2);
-            this.energy2 = energy_temp;
+            transferRfToItem(this, item, itemstack);
 
 
         }

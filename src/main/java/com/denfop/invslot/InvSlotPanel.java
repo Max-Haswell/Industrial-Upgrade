@@ -194,16 +194,11 @@ public class InvSlotPanel extends InvSlot {
             if (this.get(jj) != null && this.get(jj).getItem() instanceof IEnergyContainerItem
                     && tile.storage2 > 0.0D) {
                 IEnergyContainerItem item = (IEnergyContainerItem) this.get(jj).getItem();
-                double sent = 0;
-                double energy_temp = tile.storage2;
-                if (item.getEnergyStored(this.get(jj)) < item.getMaxEnergyStored(this.get(jj))
-                        && tile.storage2 > 0) {
-                    sent = (sent + tile.extractEnergy1(
-                            item.receiveEnergy(this.get(jj), (int) Math.min(tile.storage2, 2147000000), false), false));
-
+                if (item.getEnergyStored(this.get(jj)) < item.getMaxEnergyStored(this.get(jj))) {
+                    int offered = (int) Math.min(tile.storage2, 2147000000);
+                    int accepted = item.receiveEnergy(this.get(jj), offered, false);
+                    tile.storage2 -= Math.min((double) Math.max(accepted, 0), tile.storage2);
                 }
-                energy_temp -= (sent * 2);
-                tile.storage2 = energy_temp;
 
             }
 
