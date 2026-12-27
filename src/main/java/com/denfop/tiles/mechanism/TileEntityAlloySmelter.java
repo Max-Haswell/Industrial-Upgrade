@@ -37,12 +37,10 @@ public class TileEntityAlloySmelter extends TileEntityDoubleElectricMachine {
         addAlloysmelter(new RecipeInputItemStack(new ItemStack(Items.iron_ingot), 1),
                 new RecipeInputItemStack(new ItemStack(Items.coal), 2),
                 new ItemStack(Ic2Items.advIronIngot.getItem(), 1, 3));
-        addAlloysmelter(new RecipeInputItemStack(new ItemStack(Items.gold_ingot), 1),
-                new RecipeInputOreDict("ingotSilver", 1),
-                new ItemStack(OreDictionary.getOres("ingotElectrum").get(0).getItem(), 2, OreDictionary.getOres("ingotElectrum").get(0).getItemDamage()));
-        addAlloysmelter(new RecipeInputOreDict("ingotNickel", 1),
-                new RecipeInputItemStack(new ItemStack(Items.iron_ingot), 2),
-                new ItemStack(OreDictionary.getOres("ingotInvar").get(0).getItem(), 3, OreDictionary.getOres("ingotInvar").get(0).getItemDamage()));
+        addOreOutputAlloyRecipe(new RecipeInputItemStack(new ItemStack(Items.gold_ingot), 1),
+                new RecipeInputOreDict("ingotSilver", 1), "ingotElectrum", 2);
+        addOreOutputAlloyRecipe(new RecipeInputOreDict("ingotNickel", 1),
+                new RecipeInputItemStack(new ItemStack(Items.iron_ingot), 2), "ingotInvar", 3);
 
         addAlloysmelter(new RecipeInputOreDict("ingotCopper", 1),
                 new RecipeInputOreDict("ingotZinc", 1),
@@ -66,6 +64,15 @@ public class TileEntityAlloySmelter extends TileEntityDoubleElectricMachine {
 
     public static void addAlloysmelter(IRecipeInput container, IRecipeInput fill, ItemStack output) {
         Recipes.Alloysmelter.addRecipe(container, fill, null, output);
+    }
+
+    private static void addOreOutputAlloyRecipe(IRecipeInput first, IRecipeInput second, String oreName, int count) {
+        List<ItemStack> outputs = OreDictionary.getOres(oreName);
+        if (!outputs.isEmpty()) {
+            ItemStack output = outputs.get(0).copy();
+            output.stackSize = count;
+            addAlloysmelter(first, second, output);
+        }
     }
 
     @SideOnly(Side.CLIENT)

@@ -46,7 +46,7 @@ public class TileEntityMolecularTransformer extends TileEntityBaseMolecular
 
         addrecipe(Ic2Items.Plutonium, new ItemStack(IUItem.proton, 1), Config.molecular3);
 
-        addrecipe("ingotSpinel", OreDictionary.getOres("ingotIridium").get(0), Config.molecular4);
+        addOreDictOutputRecipe("ingotSpinel", "ingotIridium", Config.molecular4);
 
         addrecipe(new ItemStack(IUItem.photoniy), new ItemStack(IUItem.photoniy_ingot), Config.molecular5);
 
@@ -56,27 +56,21 @@ public class TileEntityMolecularTransformer extends TileEntityBaseMolecular
 
         addrecipe("dustCoal", new ItemStack(Items.diamond), Config.molecular8);
 
-        addrecipe("ingotCopper", OreDictionary.getOres("ingotNickel").get(0), Config.molecular9);
+        addOreDictOutputRecipe("ingotCopper", "ingotNickel", Config.molecular9);
 
-        addrecipe("ingotLead", OreDictionary.getOres("ingotGold").get(0), Config.molecular10);
+        addOreDictOutputRecipe("ingotLead", "ingotGold", Config.molecular10);
 
-        if (OreDictionary.getOres("ingotSilver").size() >= 1)
-            addrecipe("ingotTin", OreDictionary.getOres("ingotSilver").get(0), Config.molecular11);
+        addOreDictOutputRecipe("ingotTin", "ingotSilver", Config.molecular11);
 
-        if (OreDictionary.getOres("ingotSilver").size() >= 1)
-            addrecipe("ingotSilver",
-                    OreDictionary.getOres("ingotTungsten").get(0), Config.molecular12);
+        addOreDictOutputRecipe("ingotSilver", "ingotTungsten", Config.molecular12);
 
-        addrecipe("ingotTungsten",
-                OreDictionary.getOres("ingotSpinel").get(0), Config.molecular13);
+        addOreDictOutputRecipe("ingotTungsten", "ingotSpinel", Config.molecular13);
 
-        addrecipe("ingotChromium",
-                OreDictionary.getOres("ingotMikhail").get(0), Config.molecular14);
+        addOreDictOutputRecipe("ingotChromium", "ingotMikhail", Config.molecular14);
 
-        addrecipe("ingotPlatinum",
-                OreDictionary.getOres("ingotChromium").get(0), Config.molecular15);
+        addOreDictOutputRecipe("ingotPlatinum", "ingotChromium", Config.molecular15);
 
-        addrecipe("ingotGold", OreDictionary.getOres("ingotPlatinum").get(0), Config.molecular16);
+        addOreDictOutputRecipe("ingotGold", "ingotPlatinum", Config.molecular16);
 
         addrecipe("ingotIridium", new ItemStack(IUItem.core, 1, 0), Config.molecular17);
 
@@ -121,17 +115,18 @@ public class TileEntityMolecularTransformer extends TileEntityBaseMolecular
 
         addrecipe(Ic2Items.iridiumOre, new ItemStack(IUItem.photoniy), Config.molecular34);
 
-        addrecipe("ingotMikhail",
-                OreDictionary.getOres("ingotMagnesium").get(0), Config.molecular35);
+        addOreDictOutputRecipe("ingotMikhail", "ingotMagnesium", Config.molecular35);
 
-        addrecipe("ingotMagnesium", OreDictionary.getOres("ingotCaravky").get(0), Config.molecular36);
+        addOreDictOutputRecipe("ingotMagnesium", "ingotCaravky", Config.molecular36);
 
-
-        ItemStack stack = OreDictionary.getOres("ingotIridium").get(0);
-        stack.stackSize = 4;
-        ItemStack stack1 = Ic2Items.iridiumShard;
-        stack1.stackSize = 9;
-        addrecipe(stack1, stack, Config.molecular37);
+        List<ItemStack> iridiumIngots = OreDictionary.getOres("ingotIridium");
+        if (!iridiumIngots.isEmpty() && Ic2Items.iridiumShard != null) {
+            ItemStack ingots = iridiumIngots.get(0).copy();
+            ingots.stackSize = 4;
+            ItemStack shards = Ic2Items.iridiumShard.copy();
+            shards.stackSize = 9;
+            addrecipe(shards, ingots, Config.molecular37);
+        }
         addrecipe("ingotCaravky", new ItemStack(IUItem.iuingot, 1, 18), 600000);
         addrecipe("ingotCobalt", new ItemStack(IUItem.iuingot, 1, 16), 350000);
         addrecipe(new ItemStack(IUItem.iuingot, 1, 16), new ItemStack(IUItem.iuingot, 1, 15), 300000);
@@ -148,6 +143,13 @@ public class TileEntityMolecularTransformer extends TileEntityBaseMolecular
         NBTTagCompound nbt = new NBTTagCompound();
         nbt.setDouble("energy", energy);
         Recipes.molecular.addRecipe(new RecipeInputOreDict(stack), nbt, stack1);
+    }
+
+    private static void addOreDictOutputRecipe(String inputOre, String outputOre, double energy) {
+        List<ItemStack> outputs = OreDictionary.getOres(outputOre);
+        if (!outputs.isEmpty()) {
+            addrecipe(inputOre, outputs.get(0).copy(), energy);
+        }
     }
 
     public List<String> getNetworkedFields() {

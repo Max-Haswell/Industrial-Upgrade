@@ -30,7 +30,7 @@ public class TileEntityCombMacerator extends TileEntityMultiMachine {
 
                 name1 = "ore" + name1;
 
-                if (OreDictionary.getOres(name1) != null) {
+                if (!OreDictionary.getOres(name1).isEmpty() && !OreDictionary.getOres(name).isEmpty()) {
                     addrecipe(name1, name, Config.combmacerator);
                 }
 
@@ -39,13 +39,12 @@ public class TileEntityCombMacerator extends TileEntityMultiMachine {
     }
 
     public static void addrecipe(String input, String output, int n) {
-        ItemStack stack;
-        if (!output.equals("crushedSilver"))
-            stack = OreDictionary.getOres(output).get(0);
-        else
-            stack = OreDictionary.getOres(output).get(1);
-
-
+        java.util.List<ItemStack> outputs = OreDictionary.getOres(output);
+        if (outputs.isEmpty()) {
+            return;
+        }
+        int outputIndex = "crushedSilver".equals(output) && outputs.size() > 1 ? 1 : 0;
+        ItemStack stack = outputs.get(outputIndex).copy();
         stack.stackSize = n;
         if (Recipes.macerator.getRecipes().get(new RecipeInputOreDict(input)) != null) {
             Recipes.macerator.getRecipes().remove(new RecipeInputOreDict(input, 1));

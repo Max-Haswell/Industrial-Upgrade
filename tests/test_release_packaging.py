@@ -20,6 +20,8 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Replace player world field accessors", generator)
         self.assertIn("Remove automatic release update checker", generator)
         self.assertIn("Limit stored-item charging to machine output", generator)
+        self.assertIn("Guard optional ore-dictionary recipe outputs", generator)
+        self.assertIn("Guard comb macerator ore outputs", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 
