@@ -327,6 +327,9 @@ public class TileEntityAutoSpawner extends TileEntityElectricMachine
                     if (Config.EntityList.contains(name))
                         return;
                     Entity entity = EntityList.createEntityByName(name, this.worldObj);
+                    if (!(entity instanceof EntityLivingBase)) {
+                        continue;
+                    }
                     if (module_slot.get(i).stackTagCompound.getInteger("type") != 0)
                         if (entity instanceof EntitySheep)
                             ((EntitySheep) entity).setFleeceColor(module_slot.get(i).stackTagCompound.getInteger("type"));

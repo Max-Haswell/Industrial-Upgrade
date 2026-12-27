@@ -173,10 +173,14 @@ public class GUIAnalyzer extends GuiContainer {
                 10, 80 + 8 - 2, Helpers.convertRGBcolorToInt(217, 217, 217));
 
         this.fontRendererObj.drawString(EnumChatFormatting.GREEN + StatCollector.translateToLocal("procent_ore") +
-                        EnumChatFormatting.WHITE + ModUtils.getString1((((TileEntityAnalyzer) this.container.base).sum / ((TileEntityAnalyzer) this.container.base).breakblock) * 100) + "%",
+                        EnumChatFormatting.WHITE + ModUtils.getString1(((TileEntityAnalyzer) this.container.base).breakblock > 0
+                                ? (double) ((TileEntityAnalyzer) this.container.base).sum * 100.0D / ((TileEntityAnalyzer) this.container.base).breakblock
+                                : 0.0D) + "%",
                 10, 80 + 8 + 8 - 2, Helpers.convertRGBcolorToInt(217, 217, 217));
         this.fontRendererObj.drawString(EnumChatFormatting.GREEN + StatCollector.translateToLocal("middleheight") +
-                        EnumChatFormatting.WHITE + ModUtils.getString1(((double) ((TileEntityAnalyzer) this.container.base).sum1 / ((TileEntityAnalyzer) this.container.base).sum)),
+                        EnumChatFormatting.WHITE + ModUtils.getString1(((TileEntityAnalyzer) this.container.base).sum > 0
+                                ? (double) ((TileEntityAnalyzer) this.container.base).sum1 / ((TileEntityAnalyzer) this.container.base).sum
+                                : 0.0D),
                 10, 80 + 8 + 8 + 8 - 2, Helpers.convertRGBcolorToInt(217, 217, 217));
         this.fontRendererObj.drawString(EnumChatFormatting.GREEN + StatCollector.translateToLocal("cost.name") +
                         EnumChatFormatting.WHITE + ModUtils.getString(((TileEntityAnalyzer) this.container.base).sum * ((TileEntityAnalyzer) this.container.base).inputslot.getenergycost()) + " EU",
@@ -198,7 +202,7 @@ public class GUIAnalyzer extends GuiContainer {
                     String tooltip1 = EnumChatFormatting.GREEN + StatCollector.translateToLocal("chance.ore") + EnumChatFormatting.WHITE + (((TileEntityAnalyzer) this.container.base).listnumberore.get(index) - 1) + ".";
                     double number = (((TileEntityAnalyzer) this.container.base).listnumberore.get(index) - 1);
                     double sum = ((TileEntityAnalyzer) this.container.base).sum;
-                    double m = (number / sum) * 100;
+                    double m = sum > 0.0D ? (number / sum) * 100.0D : 0.0D;
                     String tooltip2 = EnumChatFormatting.GREEN + StatCollector.translateToLocal("chance.ore1") + EnumChatFormatting.WHITE + ModUtils.getString1(m) + "%" + ".";
 
                     String tooltip = EnumChatFormatting.GREEN + StatCollector.translateToLocal("name.ore") + EnumChatFormatting.WHITE + stack.getDisplayName();
@@ -219,7 +223,7 @@ public class GUIAnalyzer extends GuiContainer {
             String tooltip1 = EnumChatFormatting.GREEN + StatCollector.translateToLocal("chance.ore") + EnumChatFormatting.WHITE + (((TileEntityAnalyzer) this.container.base).listnumberore.get(i2) - 1) + ".";
             double number = (((TileEntityAnalyzer) this.container.base).listnumberore.get(i2) - 1);
             double sum = ((TileEntityAnalyzer) this.container.base).sum;
-            double m = (number / sum) * 100;
+            double m = sum > 0.0D ? (number / sum) * 100.0D : 0.0D;
             String tooltip2 = EnumChatFormatting.GREEN + StatCollector.translateToLocal("chance.ore1") + EnumChatFormatting.WHITE + ModUtils.getString1(m) + "%" + ".";
 
             String tooltip = EnumChatFormatting.GREEN + StatCollector.translateToLocal("name.ore") + EnumChatFormatting.WHITE + stack.getDisplayName();
