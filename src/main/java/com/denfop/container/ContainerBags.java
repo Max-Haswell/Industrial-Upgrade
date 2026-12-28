@@ -28,7 +28,7 @@ public class ContainerBags extends ContainerHandHeldInventory<HandHeldBags> {
             }
         }
 
-        addPlayerInventorySlots(entityPlayer, 233);
+        addPlayerInventorySlots(entityPlayer, 152);
 
     }
 }
