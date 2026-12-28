@@ -526,9 +526,13 @@ public abstract class TileEntityElectricBlock extends TileEntityInventory implem
         if (this.energy2 >= 1.0D && this.inputslotA.get(0) != null
                 && this.inputslotA.get(0).getItem() instanceof IEnergyContainerItem) {
             item = (IEnergyContainerItem) this.inputslotA.get(0).getItem();
-            if (item.getEnergyStored(this.inputslotA.get(0)) < item.getMaxEnergyStored(this.inputslotA.get(0)))
-                extractEnergy1(item.receiveEnergy(this.inputslotA.get(0), (int) this.energy2, false),
-                        false);
+            if (item.getEnergyStored(this.inputslotA.get(0)) < item.getMaxEnergyStored(this.inputslotA.get(0))) {
+                int maxRfPerTick = (int) Math.min(Integer.MAX_VALUE, this.output * Config.coefficientrf);
+                int offeredRf = (int) Math.min(this.energy2, maxRfPerTick);
+                if (offeredRf > 0) {
+                    extractEnergy1(item.receiveEnergy(this.inputslotA.get(0), offeredRf, false), false);
+                }
+            }
         }
 
         if (this.energy >= this.maxStorage) {

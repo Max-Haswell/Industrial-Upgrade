@@ -27,6 +27,7 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Fix analyzer metrics and skip invalid spawner entities", generator)
         self.assertIn("Harden texture atlas sheet input and decoding", generator)
         self.assertIn("Fix bag container inventory positioning", generator)
+        self.assertIn("Limit RF charging in electric storage input slots", generator)
         self.assertIn("Initialize metadata zero icon for base machine block", generator)
         self.assertIn("Authenticate latest dependency release checks", generator)
 
