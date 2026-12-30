@@ -95,6 +95,8 @@ def main():
         # Version-bump commits are release plumbing, not user-facing changes.
         if re.fullmatch(r"Set (?:release )?version(?: for release)? v?\d+", subject):
             continue
+        if subject.startswith("Translate ") and "release-note" in subject:
+            continue
         description = translations.get(subject, subject).strip()
         if description == subject and not re.search(r"[А-Яа-яЁё]", subject):
             raise SystemExit(
