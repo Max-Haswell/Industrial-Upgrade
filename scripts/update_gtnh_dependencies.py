@@ -65,7 +65,21 @@ def main():
                       and item["name"].endswith("-dev.jar")
                       and "preshadow" not in item["name"].lower()), None)
         if asset is None:
-            raise RuntimeError(f"No latest dev JAR matching {asset_prefix}*.jar in {full_repo} ({release.get('tag_name')})")
+            # Some GTNH releases (notably Botania) may be published without a dev JAR.
+            # Keep the repository's known-good local dependency rather than blocking every build.
+            existing = sorted(LIBS.glob(local_prefix + "*.jar"))
+            valid_existing = next((path for path in existing if zipfile.is_zipfile(path)), None)
+            if valid_existing is None:
+                raise RuntimeError(
+                    f"No latest dev JAR matching {asset_prefix}*.jar in {full_repo} "
+                    f"({release.get('tag_name')}) and no valid local {local_prefix}*.jar fallback"
+                )
+            print(
+                f"WARNING: {full_repo} {release.get('tag_name')} has no matching dev JAR; "
+                f"keeping bundled dependency {valid_existing.name}",
+                file=sys.stderr,
+            )
+            continue
         fd, temp_name = tempfile.mkstemp(prefix=".gtnh-dependency-", suffix=".jar", dir=LIBS)
         os.close(fd)
         temp = Path(temp_name)

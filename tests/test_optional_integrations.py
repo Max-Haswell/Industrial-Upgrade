@@ -33,6 +33,12 @@ class OptionalIntegrationTest(unittest.TestCase):
         self.assertIn('"Galacticraft-API-"', updater)
         self.assertNotIn('endswith("-api.jar")', updater)
 
+    def test_dependency_updater_keeps_valid_bundled_jar_when_upstream_release_omits_dev_jar(self):
+        updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
+        self.assertIn('valid_existing = next((path for path in existing if zipfile.is_zipfile(path)), None)', updater)
+        self.assertIn("keeping bundled dependency", updater)
+        self.assertIn("and no valid local", updater)
+
     def test_baubles_dependency_tracks_active_gtnh_replacement(self):
         updater = (ROOT / "scripts/update_gtnh_dependencies.py").read_text(encoding="utf-8")
         self.assertIn('(\"Baubles-Expanded\", \"BaublesExpanded-\", \"BaublesExpanded-\")', updater)
