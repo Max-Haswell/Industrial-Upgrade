@@ -429,6 +429,15 @@ public class ClientProxy extends CommonProxy {
     }
 
     public int getRenderId(String name) {
-        return this.renders.get(name).getRenderId();
+        if (this.renders == null) {
+            this.renders = new HashMap<>();
+        }
+        RenderBlock renderer = this.renders.get(name);
+        if (renderer == null && "cable".equals(name)) {
+            renderer = new RenderBlockCable();
+            this.renders.put(name, renderer);
+            RenderingRegistry.registerBlockHandler(renderer);
+        }
+        return renderer == null ? -1 : renderer.getRenderId();
     }
 }

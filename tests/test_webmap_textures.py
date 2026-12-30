@@ -40,6 +40,13 @@ class WebMapTextureTest(unittest.TestCase):
         self.assertIn("index < row.length", utility)
         self.assertIn("Blocks.iron_block.getIcon(0, 0)", utility)
 
+    def test_cable_renderer_lookup_is_safe_before_renderer_map_initialization(self):
+        source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/proxy/ClientProxy.java").read_text()
+        self.assertIn("if (this.renders == null)", source)
+        self.assertIn('if (renderer == null && "cable".equals(name))', source)
+        self.assertIn("RenderingRegistry.registerBlockHandler(renderer);", source)
+        self.assertIn("return renderer == null ? -1 : renderer.getRenderId();", source)
+
     def test_cable_block_never_returns_a_null_icon(self):
         source = (Path(__file__).resolve().parents[1] / "src/main/java/com/denfop/block/cable/BlockCable.java").read_text()
         icon_method = source.split("public IIcon getIcon(int side, int meta)", 1)[1].split("public String getUnlocalizedName", 1)[0]
