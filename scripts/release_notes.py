@@ -86,6 +86,7 @@ def main():
             "Fix bag container inventory positioning": "Исправлено расположение инвентаря игрока в окне сумок: слоты больше не находятся за пределами окна и доступны для взаимодействия.",
             "Limit RF charging in electric storage input slots": "Исправлена зарядка RF-предметов во внутреннем слоте МФЭ: расход энергии ограничен выходной мощностью за тик.",
             "Keep bundled dependency when upstream omits dev artifact": "Исправлен выпуск сборки: если upstream-релиз GTNH не содержит dev-JAR зависимости, используется проверенный JAR из libs вместо остановки сборки.",
+            "Keep bundled GTNH dependency when release artifact is missing": "Исправлен выпуск сборки: если upstream-релиз GTNH не содержит dev-JAR зависимости, используется проверенный JAR из libs вместо остановки сборки.",
         }
     rows = []
     for line in entries.splitlines():
