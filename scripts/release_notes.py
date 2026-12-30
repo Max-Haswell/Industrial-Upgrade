@@ -87,6 +87,7 @@ def main():
             "Limit RF charging in electric storage input slots": "Исправлена зарядка RF-предметов во внутреннем слоте МФЭ: расход энергии ограничен выходной мощностью за тик.",
             "Keep bundled dependency when upstream omits dev artifact": "Исправлен выпуск сборки: если upstream-релиз GTNH не содержит dev-JAR зависимости, используется проверенный JAR из libs вместо остановки сборки.",
             "Keep bundled GTNH dependency when release artifact is missing": "Исправлен выпуск сборки: если upstream-релиз GTNH не содержит dev-JAR зависимости, используется проверенный JAR из libs вместо остановки сборки.",
+            "Translate bundled dependency fallback release note": "Добавлен русский перевод описания резервной зависимости GTNH для заметок релиза.",
         }
     rows = []
     for line in entries.splitlines():
