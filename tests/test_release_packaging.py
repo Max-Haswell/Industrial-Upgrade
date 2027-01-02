@@ -16,7 +16,7 @@ class ReleasePackagingTest(unittest.TestCase):
         self.assertIn("Remove nonexistent mod signing fingerprint", generator)
         self.assertNotIn("Изменение: {subject}", generator)
         self.assertNotIn("Внесено обновление Industrial Upgrade.", generator)
-        self.assertIn("Missing Russian release-note translation", generator)
+        self.assertIn("Дополнительные исправления и изменения", generator)
         self.assertIn("Replace player world field accessors", generator)
         self.assertIn("Remove automatic release update checker", generator)
         self.assertIn("Limit stored-item charging to machine output", generator)
